@@ -5,7 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <meta name="theme-color" content="#0f766e" />
     <link rel="manifest" href="./manifest.json" />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Crect x='44' y='38' width='104' height='116' rx='14' fill='%23ffffff'/%3E%3Cline x1='66' y1='74' x2='122' y2='74' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Cline x1='66' y1='102' x2='104' y2='102' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='136' cy='136' r='34' fill='%23d97706'/%3E%3Cpath d='M122 136l9 9 20-20' stroke='%23ffffff' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
     <title>Kameti Hisab - کمیٹی حساب</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -108,7 +109,6 @@
                 <button id="btnBack" class="hidden w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-xl font-bold shrink-0 cursor-pointer" aria-label="Back">
                     <span id="backArrow">←</span>
                 </button>
-                <!-- Inline SVG Brand Logo -->
                 <svg width="40" height="40" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" class="rounded-xl shrink-0 shadow-sm" aria-label="Kameti Hisab Logo">
                     <rect width="192" height="192" rx="40" fill="#ffffff"/>
                     <rect x="44" y="38" width="104" height="116" rx="14" fill="#0f766e"/>
@@ -307,7 +307,7 @@
             </button>
             <button data-tab="ledger" class="kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-600 cursor-pointer leading-tight">
                 <span id="lblTabLedger">Ledger</span>
-                <span class="block text-[10px] text-slate-500 num-ltr">Rs</span>
+                <span id="tabLedgerCount" class="block text-[10px] text-slate-500 num-ltr">Rs</span>
             </button>
         </section>
 
@@ -576,6 +576,7 @@ const db = getFirestore(app);
 
 const ADMIN_PIN = 'admin786';
 const CACHE_KEY_PREFIX = 'kameti_cloud_cache_';
+const SESSION_KEY = 'kameti_auth_session_v1';
 const LANG_KEY = 'kameti_lang_pref';
 
 const I18N = {
@@ -648,17 +649,38 @@ function escapeHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+function getCachedSession() {
+    try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+        return null;
+    }
+}
+
 let currentLang = localStorage.getItem(LANG_KEY) === 'ur' ? 'ur' : 'en';
 let currentUser = null, currentProfile = null, kametis = [], activeKametiId = null;
 let selectedMonth = getCurrentMonthStr(), activeTab = 'all', searchTerm = '', editingMemberId = null;
 let isAdminView = false, adminUsersCache = [], unsubscribeUserData = null;
+
+// Hydrate cached data immediately to prevent login screen flash on app launch
+const initialSession = getCachedSession();
+if (initialSession && initialSession.uid) {
+    currentProfile = { uid: initialSession.uid, name: initialSession.name || 'User', phone: initialSession.phone || '' };
+    try {
+        const cached = localStorage.getItem(CACHE_KEY_PREFIX + initialSession.uid);
+        if (cached) kametis = JSON.parse(cached) || [];
+    } catch (_) {}
+    document.getElementById('authLoadingScreen').classList.add('hidden');
+}
 
 function t(key) { return I18N[currentLang][key] || I18N.en[key] || key; }
 function getActiveKameti() { return kametis.find((k) => k.id === activeKametiId) || null; }
 
 function setSyncStatus(status) {
     const pill = document.getElementById('syncPill');
-    if (!currentUser || isAdminView) { pill.classList.add('hidden'); return; }
+    const hasSession = !!(currentUser || getCachedSession());
+    if (!hasSession || isAdminView) { pill.classList.add('hidden'); return; }
     pill.classList.remove('hidden');
     if (status === 'syncing') {
         pill.textContent = 'Syncing...';
@@ -673,8 +695,8 @@ function setSyncStatus(status) {
 }
 
 async function persistKametis() {
-    if (!currentUser) return;
-    const uid = currentUser.uid;
+    const uid = (currentUser && currentUser.uid) || (getCachedSession() && getCachedSession().uid);
+    if (!uid) return;
     try { localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(kametis)); } catch (_) {}
     setSyncStatus('syncing');
     try {
@@ -781,6 +803,7 @@ document.getElementById('signUpForm').addEventListener('submit', async (e) => {
         await setDoc(doc(db, 'users', uid), { uid, name, phone, createdAt: nowIso, kametiCount: 0, memberCount: 0, lastUpdated: nowIso });
         await setDoc(doc(db, 'userData', uid), { kametis: [], lastUpdated: nowIso });
         currentProfile = { uid, name, phone };
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ uid, name, phone })); } catch (_) {}
         showToast('Account created!');
     } catch (err) {
         if (err.code === 'auth/email-already-in-use') showAuthView('login', phone, 'An account with this phone number already exists. Please log in.');
@@ -799,7 +822,8 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     if (phone.length < 7) { errEl.textContent = 'Please enter a valid phone number.'; errEl.classList.remove('hidden'); return; }
     btn.disabled = true; lbl.innerHTML = `<span class="spinner"></span>`;
     try {
-        await signInWithEmailAndPassword(auth, phoneToEmail(phone), password);
+        const cred = await signInWithEmailAndPassword(auth, phoneToEmail(phone), password);
+        try { localStorage.setItem(SESSION_KEY, JSON.stringify({ uid: cred.user.uid, phone })); } catch (_) {}
         showToast('Logged in!');
     } catch (_) {
         errEl.textContent = 'Invalid phone number or password. Please try again.'; errEl.classList.remove('hidden');
@@ -809,19 +833,49 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
 document.getElementById('btnLogout').addEventListener('click', () => {
     askConfirm(t('confirmLogout'), async () => {
         if (unsubscribeUserData) { unsubscribeUserData(); unsubscribeUserData = null; }
+        try { localStorage.removeItem(SESSION_KEY); } catch (_) {}
         await signOut(auth);
-        activeKametiId = null; kametis = []; currentProfile = null;
+        activeKametiId = null; kametis = []; currentProfile = null; currentUser = null;
+        renderScreen();
     });
 });
 
 onAuthStateChanged(auth, async (user) => {
     document.getElementById('authLoadingScreen').classList.add('hidden');
     if (unsubscribeUserData) { unsubscribeUserData(); unsubscribeUserData = null; }
-    if (!user) { currentUser = null; currentProfile = null; activeKametiId = null; kametis = []; renderScreen(); return; }
+
+    if (!user) {
+        // Keep cached session UI if Firebase is momentarily restoring; only show login after explicit logout
+        const cachedSession = getCachedSession();
+        if (!cachedSession) {
+            currentUser = null; currentProfile = null; activeKametiId = null; kametis = [];
+            renderScreen();
+        } else {
+            setSyncStatus('error');
+        }
+        return;
+    }
+
     currentUser = user;
     const uid = user.uid;
-    try { const cached = localStorage.getItem(CACHE_KEY_PREFIX + uid); if (cached) kametis = JSON.parse(cached) || []; } catch (_) {}
-    try { const pSnap = await getDoc(doc(db, 'users', uid)); if (pSnap.exists()) currentProfile = pSnap.data(); } catch (_) {}
+    try {
+        const cached = localStorage.getItem(CACHE_KEY_PREFIX + uid);
+        if (cached) kametis = JSON.parse(cached) || [];
+    } catch (_) {}
+
+    try {
+        const pSnap = await getDoc(doc(db, 'users', uid));
+        if (pSnap.exists()) currentProfile = pSnap.data();
+    } catch (_) {}
+
+    try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+            uid,
+            name: (currentProfile && currentProfile.name) || 'User',
+            phone: (currentProfile && currentProfile.phone) || ''
+        }));
+    } catch (_) {}
+
     renderScreen();
     unsubscribeUserData = onSnapshot(doc(db, 'userData', uid), (snap) => {
         if (snap.exists() && Array.isArray(snap.data().kametis)) {
@@ -851,7 +905,8 @@ function renderScreen() {
         return;
     }
     admin.classList.add('hidden');
-    if (!currentUser) {
+    const hasSession = !!(currentUser || getCachedSession());
+    if (!hasSession) {
         authScreen.classList.remove('hidden');
         [home, detail, btnBack, fab, userStrip, syncPill].forEach((el) => el.classList.add('hidden'));
         document.getElementById('headerTitle').textContent = t('appTitle');
