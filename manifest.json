@@ -1,0 +1,17 @@
+{
+  "name": "Kameti Hisab",
+  "short_name": "Kameti Hisab",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#e6f0ef",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Crect x='44' y='38' width='104' height='116' rx='14' fill='%23ffffff'/%3E%3Cline x1='66' y1='74' x2='122' y2='74' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Cline x1='66' y1='102' x2='104' y2='102' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='136' cy='136' r='34' fill='%23d97706'/%3E%3Cpath d='M122 136l9 9 20-20' stroke='%23ffffff' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
