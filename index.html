@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0f766e" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%230f766e'/%3E%3Crect x='44' y='38' width='104' height='116' rx='14' fill='%23ffffff'/%3E%3Cline x1='66' y1='74' x2='122' y2='74' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Cline x1='66' y1='102' x2='104' y2='102' stroke='%230f766e' stroke-width='10' stroke-linecap='round'/%3E%3Ccircle cx='136' cy='136' r='34' fill='%23d97706'/%3E%3Cpath d='M122 136l9 9 20-20' stroke='%23ffffff' stroke-width='8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <title>Kameti Hisab - کمیٹی حساب</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -31,7 +34,6 @@
         html[dir="rtl"] select {
             font-family: 'Noto Nastaliq Urdu', 'Inter', system-ui, sans-serif;
         }
-        /* Strictly Portrait Mobile App Frame centered on larger screens */
         .app-shell {
             width: 100%;
             max-width: 480px;
@@ -82,7 +84,6 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
-        /* Subtle spinner */
         .spinner {
             width: 18px;
             height: 18px;
@@ -100,14 +101,22 @@
 <body>
 
 <div class="app-shell">
-    <!-- Top Header (Always visible) -->
+    <!-- Top Header -->
     <header class="emerald-header text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-md sticky top-0 z-20">
         <div class="flex items-center justify-between gap-2">
-            <!-- Left: Back button or App Title (Tap title 5x for Admin Panel) -->
             <div class="flex items-center gap-2.5 min-w-0">
                 <button id="btnBack" class="hidden w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-xl font-bold shrink-0 cursor-pointer" aria-label="Back">
                     <span id="backArrow">←</span>
                 </button>
+                <!-- Inline SVG Brand Logo -->
+                <svg width="40" height="40" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" class="rounded-xl shrink-0 shadow-sm" aria-label="Kameti Hisab Logo">
+                    <rect width="192" height="192" rx="40" fill="#ffffff"/>
+                    <rect x="44" y="38" width="104" height="116" rx="14" fill="#0f766e"/>
+                    <line x1="66" y1="74" x2="122" y2="74" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="66" y1="102" x2="104" y2="102" stroke="#ffffff" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="136" cy="136" r="34" fill="#d97706"/>
+                    <path d="M122 136l9 9 20-20" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <div id="adminTapZone" class="min-w-0 select-none cursor-pointer">
                     <h1 id="headerTitle" class="text-xl font-extrabold tracking-tight truncate leading-snug">
                         Kameti Hisab
@@ -123,13 +132,16 @@
                 </div>
             </div>
 
-            <!-- Right: Language Switcher -->
-            <button id="btnLangToggle" class="shrink-0 bg-white text-teal-800 hover:bg-teal-50 active:scale-95 transition font-bold text-xs px-3.5 py-2.5 min-h-[40px] rounded-full shadow-sm border border-teal-200 cursor-pointer">
-                اردو
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button id="installBtn" hidden type="button" class="bg-amber-400 text-slate-950 hover:bg-amber-300 active:scale-95 transition font-extrabold text-[11px] px-2.5 py-2 min-h-[38px] rounded-full shadow-sm cursor-pointer">
+                    Install
+                </button>
+                <button id="btnLangToggle" class="shrink-0 bg-white text-teal-800 hover:bg-teal-50 active:scale-95 transition font-bold text-xs px-3.5 py-2.5 min-h-[40px] rounded-full shadow-sm border border-teal-200 cursor-pointer">
+                    اردو
+                </button>
+            </div>
         </div>
 
-        <!-- Logged-in User Strip (shown on Home Screen) -->
         <div id="userHeaderStrip" class="hidden mt-3 pt-2.5 border-t border-white/15 flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
                 <span class="w-7 h-7 rounded-full bg-white/20 flex items-center justify-center text-xs font-extrabold shrink-0">👤</span>
@@ -141,24 +153,24 @@
         </div>
     </header>
 
-    <!-- =================================================================== -->
-    <!-- INITIAL AUTH LOADING OVERLAY                                        -->
-    <!-- =================================================================== -->
+    <!-- INITIAL AUTH LOADING OVERLAY -->
     <main id="authLoadingScreen" class="px-4 py-20 flex-1 flex flex-col items-center justify-center text-center space-y-3">
         <div class="w-10 h-10 border-4 border-teal-200 border-t-teal-700 rounded-full animate-spin"></div>
         <p id="lblConnecting" class="text-sm font-bold text-slate-600">Connecting to cloud...</p>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- AUTH SCREEN: SIGN UP (Default) & LOGIN                              -->
-    <!-- =================================================================== -->
+    <!-- AUTH SCREEN -->
     <main id="authScreen" class="hidden px-4 pt-6 space-y-5 flex-1">
-        <!-- Sign Up Card -->
         <section id="signUpCard" class="bg-white rounded-3xl p-6 shadow-sm border border-teal-100 space-y-4">
             <div class="text-center space-y-1">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-2xl border border-teal-100">
-                    📒
-                </div>
+                <svg width="56" height="56" viewBox="0 0 192 192" xmlns="http://www.w3.org/2000/svg" class="mx-auto rounded-2xl shadow-sm" aria-label="Kameti Hisab Brand Mark">
+                    <rect width="192" height="192" rx="40" fill="#0f766e"/>
+                    <rect x="44" y="38" width="104" height="116" rx="14" fill="#ffffff"/>
+                    <line x1="66" y1="74" x2="122" y2="74" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+                    <line x1="66" y1="102" x2="104" y2="102" stroke="#0f766e" stroke-width="10" stroke-linecap="round"/>
+                    <circle cx="136" cy="136" r="34" fill="#d97706"/>
+                    <path d="M122 136l9 9 20-20" stroke="#ffffff" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
                 <h2 id="lblSignUpHeading" class="text-xl font-extrabold text-slate-900 pt-1">Create Account</h2>
                 <p id="lblSignUpSub" class="text-xs text-slate-500 font-medium">Save your Kameti hisab safely in the cloud</p>
             </div>
@@ -176,9 +188,7 @@
                     <label id="lblSuPassword" class="block text-xs font-bold text-slate-700 mb-1">Password (min 6 characters) *</label>
                     <input id="suPassword" type="password" required minlength="6" placeholder="••••••" class="w-full min-h-[48px] border-2 border-slate-200 focus:border-teal-600 rounded-xl px-4 py-3 text-sm font-semibold num-ltr focus:outline-none" />
                 </div>
-
                 <div id="signUpError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5"></div>
-
                 <button id="btnSignUpSubmit" type="submit" class="w-full min-h-[50px] emerald-btn font-extrabold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
                     <span id="lblSignUpBtn">Sign Up / اکاؤنٹ بنائیں</span>
                 </button>
@@ -191,12 +201,9 @@
             </div>
         </section>
 
-        <!-- Login Card -->
         <section id="loginCard" class="hidden bg-white rounded-3xl p-6 shadow-sm border border-teal-100 space-y-4">
             <div class="text-center space-y-1">
-                <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-2xl border border-teal-100">
-                    🔐
-                </div>
+                <div class="w-12 h-12 mx-auto rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center text-2xl border border-teal-100">🔐</div>
                 <h2 id="lblLoginHeading" class="text-xl font-extrabold text-slate-900 pt-1">Login</h2>
                 <p id="lblLoginSub" class="text-xs text-slate-500 font-medium">Enter your phone number &amp; password</p>
             </div>
@@ -210,10 +217,7 @@
                     <label id="lblLiPassword" class="block text-xs font-bold text-slate-700 mb-1">Password *</label>
                     <input id="liPassword" type="password" required minlength="6" placeholder="••••••" class="w-full min-h-[48px] border-2 border-slate-200 focus:border-teal-600 rounded-xl px-4 py-3 text-sm font-semibold num-ltr focus:outline-none" />
                 </div>
-
-                <!-- English message when account already exists or login fails -->
                 <div id="loginError" class="hidden text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5 num-ltr"></div>
-
                 <button id="btnLoginSubmit" type="submit" class="w-full min-h-[50px] emerald-btn font-extrabold text-sm rounded-xl shadow-md flex items-center justify-center gap-2 cursor-pointer">
                     <span id="lblLoginBtn">Login / لاگ ان کریں</span>
                 </button>
@@ -227,48 +231,30 @@
         </section>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- SCREEN 1: HOME / KAMETIS LIST (NO BACKUP BUTTONS)                   -->
-    <!-- =================================================================== -->
+    <!-- SCREEN 1: HOME -->
     <main id="homeScreen" class="hidden px-4 pt-5 space-y-4 flex-1">
         <div class="flex items-center justify-between">
-            <h2 id="homeSectionTitle" class="text-base font-extrabold text-slate-800">
-                Your Kametis
-            </h2>
-            <span id="kametiCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 num-ltr">
-                0
-            </span>
+            <h2 id="homeSectionTitle" class="text-base font-extrabold text-slate-800">Your Kametis</h2>
+            <span id="kametiCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 num-ltr">0</span>
         </div>
-
-        <!-- Kameti Cards Container -->
         <div id="kametiList" class="space-y-3.5"></div>
-
-        <!-- Prominent Add Kameti Button -->
         <button id="btnOpenAddKameti" class="w-full min-h-[52px] emerald-btn rounded-2xl py-4 px-5 font-extrabold text-base shadow-md flex items-center justify-center gap-2 cursor-pointer mt-2">
             <span class="text-2xl leading-none font-bold">+</span>
             <span id="lblAddKametiBtn">New Kameti</span>
         </button>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- SCREEN 2: INSIDE A KAMETI                                           -->
-    <!-- =================================================================== -->
+    <!-- SCREEN 2: DETAIL -->
     <main id="detailScreen" class="hidden px-4 pt-4 space-y-3.5 flex-1">
-        <!-- Month-Year Calendar Selector -->
         <section class="bg-white rounded-2xl p-2.5 shadow-sm border border-teal-100 flex items-center justify-between gap-2">
-            <button id="btnPrevMonth" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 font-extrabold text-lg flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0" aria-label="Previous Month">
-                ‹
-            </button>
+            <button id="btnPrevMonth" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 font-extrabold text-lg flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0" aria-label="Previous Month">‹</button>
             <div class="flex-1 flex flex-col items-center">
                 <span id="lblCalendarMonth" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Selected Month</span>
                 <input id="monthPickerInput" type="month" class="text-sm font-extrabold text-teal-900 bg-transparent text-center focus:outline-none num-ltr cursor-pointer min-h-[32px]" />
             </div>
-            <button id="btnNextMonth" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 font-extrabold text-lg flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0" aria-label="Next Month">
-                ›
-            </button>
+            <button id="btnNextMonth" class="w-11 h-11 rounded-xl bg-slate-100 hover:bg-teal-50 text-teal-800 font-extrabold text-lg flex items-center justify-center active:scale-95 transition cursor-pointer shrink-0" aria-label="Next Month">›</button>
         </section>
 
-        <!-- Live Summary Cards -->
         <section class="space-y-2.5">
             <div class="grid grid-cols-2 gap-2.5">
                 <div class="bg-gradient-to-br from-teal-700 to-teal-800 text-white rounded-2xl p-3.5 shadow-sm">
@@ -296,24 +282,16 @@
             </div>
         </section>
 
-        <!-- One-Tap Monthly WhatsApp / Copy Report Bar -->
         <button id="btnShareMonthReport" class="w-full min-h-[44px] bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] transition text-emerald-800 border border-emerald-200 rounded-xl py-2.5 px-3 text-xs font-extrabold flex items-center justify-center gap-2 cursor-pointer">
             <span>📋</span>
             <span id="lblShareReportBtn">Copy / WhatsApp Monthly Report</span>
         </button>
 
-        <!-- Live Search Bar -->
         <section class="relative">
-            <input
-                id="memberSearchInput"
-                type="text"
-                placeholder="Search member name or phone..."
-                class="w-full min-h-[46px] bg-white border-2 border-slate-200 focus:border-teal-600 rounded-2xl py-3 ps-10 pe-4 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none transition"
-            />
+            <input id="memberSearchInput" type="text" placeholder="Search member name or phone..." class="w-full min-h-[46px] bg-white border-2 border-slate-200 focus:border-teal-600 rounded-2xl py-3 ps-10 pe-4 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none transition" />
             <span class="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
         </section>
 
-        <!-- Four Clean Navigation Tabs -->
         <section class="grid grid-cols-4 gap-1 bg-slate-200/80 p-1 rounded-2xl">
             <button data-tab="all" class="kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-extrabold transition bg-white text-teal-800 shadow-sm cursor-pointer leading-tight">
                 <span id="lblTabAll">Members</span>
@@ -333,25 +311,19 @@
             </button>
         </section>
 
-        <!-- Dynamic Tab Content Container -->
         <section id="tabContent" class="space-y-3 pb-4"></section>
     </main>
 
-    <!-- =================================================================== -->
-    <!-- SCREEN 3: HIDDEN ADMIN PANEL                                        -->
-    <!-- =================================================================== -->
+    <!-- SCREEN 3: ADMIN PANEL -->
     <main id="adminScreen" class="hidden px-4 pt-5 space-y-4 flex-1">
         <div class="flex items-center justify-between gap-2">
             <div>
                 <h2 class="text-lg font-extrabold text-slate-900">Admin Panel</h2>
                 <p class="text-[11px] text-slate-500 font-semibold">Registered Kameti Hisab Users</p>
             </div>
-            <button id="btnAdminBack" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold px-3.5 py-2.5 min-h-[40px] rounded-xl cursor-pointer">
-                Back to App
-            </button>
+            <button id="btnAdminBack" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold px-3.5 py-2.5 min-h-[40px] rounded-xl cursor-pointer">Back to App</button>
         </div>
 
-        <!-- Admin KPI Strip -->
         <section class="grid grid-cols-3 gap-2">
             <div class="bg-white rounded-2xl p-3 border border-teal-100 shadow-sm text-center">
                 <div class="text-[10px] font-bold text-slate-500 uppercase">Users</div>
@@ -367,36 +339,30 @@
             </div>
         </section>
 
-        <!-- Security Notice -->
         <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3 text-[11px] text-amber-900 font-medium leading-relaxed">
             <strong>Security Note:</strong> For user safety, passwords are encrypted by Firebase Authentication and cannot be viewed in plaintext. If a user forgets their password, you can send a password reset via Firebase Console.
         </div>
 
-        <!-- Admin Search -->
         <div class="relative">
             <input id="adminSearchInput" type="text" placeholder="Search user name or phone..." class="w-full min-h-[44px] bg-white border-2 border-slate-200 focus:border-teal-600 rounded-xl ps-9 pe-3 py-2.5 text-sm font-semibold focus:outline-none" />
             <span class="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400 text-sm">🔍</span>
         </div>
 
-        <!-- Users List -->
         <div id="adminUsersList" class="space-y-2.5 pb-6"></div>
     </main>
 
-    <!-- Floating '+' Add Member Button -->
     <button id="fabAddMember" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-20 fab-btn min-h-[48px] rounded-full px-6 py-3 font-extrabold text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
         <span class="text-xl leading-none font-bold">+</span>
         <span id="lblFabAddMember">Add Member</span>
     </button>
 </div>
 
-<!-- Toast Notification -->
+<!-- Toast -->
 <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastText" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">
-        Saved!
-    </div>
+    <div id="toastText" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">Saved!</div>
 </div>
 
-<!-- MODAL 1: Add New Kameti -->
+<!-- Modals -->
 <div id="addKametiModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
@@ -418,14 +384,11 @@
                     <input id="inputKametiMonths" type="number" min="1" max="60" placeholder="12" class="w-full min-h-[46px] border-2 border-slate-200 focus:border-teal-600 rounded-xl px-3.5 py-3 text-sm font-bold num-ltr focus:outline-none" />
                 </div>
             </div>
-            <button id="btnSubmitKameti" type="submit" class="w-full min-h-[48px] emerald-btn font-extrabold text-base py-3.5 rounded-xl shadow-md cursor-pointer mt-1">
-                Save Kameti
-            </button>
+            <button id="btnSubmitKameti" type="submit" class="w-full min-h-[48px] emerald-btn font-extrabold text-base py-3.5 rounded-xl shadow-md cursor-pointer mt-1">Save Kameti</button>
         </form>
     </div>
 </div>
 
-<!-- MODAL 2: Add Member -->
 <div id="addMemberModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
@@ -445,14 +408,11 @@
                 <label id="lblNewMemberPlannedMonth" class="block text-xs font-bold text-slate-700 mb-1">Planned Payout Month / Bari (Optional)</label>
                 <input id="inputMemberPlannedMonth" type="month" class="w-full min-h-[46px] border-2 border-slate-200 focus:border-teal-600 rounded-xl px-4 py-3 text-sm font-semibold num-ltr focus:outline-none" />
             </div>
-            <button id="btnSubmitMember" type="submit" class="w-full min-h-[48px] emerald-btn font-extrabold text-base py-3.5 rounded-xl shadow-md cursor-pointer mt-1">
-                Add Member
-            </button>
+            <button id="btnSubmitMember" type="submit" class="w-full min-h-[48px] emerald-btn font-extrabold text-base py-3.5 rounded-xl shadow-md cursor-pointer mt-1">Add Member</button>
         </form>
     </div>
 </div>
 
-<!-- MODAL 3: Member Detail / Edit Modal -->
 <div id="editMemberModal" class="fixed inset-0 z-40 hidden items-end sm:items-center justify-center bg-slate-950/55 backdrop-blur-[2px] p-0 sm:p-4">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-5 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
         <div class="flex items-start justify-between gap-2">
@@ -465,16 +425,13 @@
 
         <div id="quickContactRow" class="grid grid-cols-2 gap-2">
             <a id="linkCall" href="#" class="min-h-[44px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-                <span>📞</span>
-                <span id="lblCall">Call</span>
+                <span>📞</span><span id="lblCall">Call</span>
             </a>
             <a id="linkWhatsApp" href="#" target="_blank" rel="noopener" class="min-h-[44px] bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
-                <span>💬</span>
-                <span id="lblWhatsApp">WhatsApp Reminder</span>
+                <span>💬</span><span id="lblWhatsApp">WhatsApp Reminder</span>
             </a>
         </div>
 
-        <!-- SECTION A: Record Payment (Jama) -->
         <div class="bg-teal-50/75 rounded-2xl p-3.5 border border-teal-100 space-y-3">
             <h4 id="lblSectionA" class="text-xs font-extrabold uppercase tracking-wider text-teal-900">A. Record Payment (Jama)</h4>
             <div class="grid grid-cols-2 gap-2">
@@ -496,28 +453,21 @@
                 <button type="button" data-quick-add="5000" class="quick-add-btn min-h-[40px] bg-white hover:bg-teal-100 text-teal-800 border border-teal-200 font-extrabold text-xs py-2 rounded-xl num-ltr cursor-pointer">+5000</button>
                 <button type="button" id="btnQuickMonthly" class="min-h-[40px] bg-white hover:bg-teal-100 text-teal-800 border border-teal-200 font-extrabold text-xs py-2 rounded-xl num-ltr cursor-pointer">+Monthly</button>
             </div>
-            <button id="btnAddPayment" type="button" class="w-full min-h-[46px] emerald-btn font-extrabold text-sm py-3 rounded-xl shadow-sm cursor-pointer">
-                + Save Payment (Jama)
-            </button>
-
+            <button id="btnAddPayment" type="button" class="w-full min-h-[46px] emerald-btn font-extrabold text-sm py-3 rounded-xl shadow-sm cursor-pointer">+ Save Payment (Jama)</button>
             <div class="pt-2 border-t border-teal-200/70 space-y-1.5">
                 <div id="lblPaymentHistory" class="text-[11px] font-bold text-teal-900">Payment History</div>
                 <div id="paymentHistoryList" class="space-y-1.5 max-h-40 overflow-y-auto"></div>
             </div>
         </div>
 
-        <!-- SECTION B: Planned Payout Month (Bari) -->
         <div class="bg-amber-50/75 rounded-2xl p-3.5 border border-amber-200 space-y-2.5">
             <h4 id="lblSectionB" class="text-xs font-extrabold uppercase tracking-wider text-amber-900">B. Planned Payout Month (Bari)</h4>
             <div class="flex items-center gap-2">
                 <input id="inputEditPlannedMonth" type="month" class="flex-1 min-h-[42px] bg-white border border-amber-300 rounded-xl px-3 py-2 text-xs font-bold num-ltr focus:outline-none focus:border-amber-600" />
-                <button id="btnSavePlannedMonth" type="button" class="min-h-[42px] bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer shrink-0">
-                    Save
-                </button>
+                <button id="btnSavePlannedMonth" type="button" class="min-h-[42px] bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-xs px-4 py-2 rounded-xl cursor-pointer shrink-0">Save</button>
             </div>
         </div>
 
-        <!-- SECTION C: Kameti Nikal Gayi (Actual Payout) -->
         <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200 space-y-3">
             <label class="flex items-center justify-between gap-2 cursor-pointer min-h-[36px]">
                 <span id="lblSectionC" class="text-xs font-extrabold uppercase tracking-wider text-sky-900">C. Kameti Nikal Gayi (Paid Out)</span>
@@ -538,19 +488,14 @@
                     <label id="lblPayoutNote" class="block text-[11px] font-bold text-slate-600 mb-1">Note (Optional)</label>
                     <input id="inputPayoutNote" type="text" placeholder="e.g. Cash handed over" class="w-full min-h-[40px] bg-white border border-sky-300 rounded-xl px-3 py-2 text-xs font-medium focus:outline-none" />
                 </div>
-                <button id="btnSavePayout" type="button" class="w-full min-h-[44px] bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">
-                    Save Payout Status
-                </button>
+                <button id="btnSavePayout" type="button" class="w-full min-h-[44px] bg-sky-700 hover:bg-sky-800 text-white font-extrabold text-xs py-2.5 rounded-xl cursor-pointer">Save Payout Status</button>
             </div>
         </div>
 
-        <button id="btnDeleteMember" type="button" class="w-full min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs py-3 rounded-xl cursor-pointer transition">
-            Delete Member
-        </button>
+        <button id="btnDeleteMember" type="button" class="w-full min-h-[44px] bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs py-3 rounded-xl cursor-pointer transition">Delete Member</button>
     </div>
 </div>
 
-<!-- MODAL 4: Admin PIN Login Modal -->
 <div id="adminPinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl p-6 shadow-2xl space-y-4 text-center">
         <h3 class="text-lg font-extrabold text-slate-900">🔐 Admin Access</h3>
@@ -564,7 +509,6 @@
     </div>
 </div>
 
-<!-- Inline Confirm Dialog (Replaces window.confirm) -->
 <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 p-4">
     <div class="bg-white w-full max-w-xs rounded-2xl p-6 shadow-2xl space-y-5 text-center">
         <p id="confirmText" class="text-sm font-bold text-slate-900">Are you sure?</p>
@@ -574,6 +518,28 @@
         </div>
     </div>
 </div>
+
+<script>
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+    });
+}
+let deferredPrompt = null;
+const installBtn = document.getElementById("installBtn");
+window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.hidden = false;
+});
+installBtn?.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice;
+    deferredPrompt = null;
+    if (installBtn) installBtn.hidden = true;
+});
+</script>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -594,7 +560,6 @@ import {
     getDocs
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
-// --- Exact Firebase Configuration ---
 const firebaseConfig = {
     apiKey: "AIzaSyA04F_AL369a5FJ3Hn8RAHDE9X_XUMJUR0",
     authDomain: "kameti-hisab.firebaseapp.com",
@@ -613,171 +578,60 @@ const ADMIN_PIN = 'admin786';
 const CACHE_KEY_PREFIX = 'kameti_cloud_cache_';
 const LANG_KEY = 'kameti_lang_pref';
 
-// --- Translations ---
 const I18N = {
     en: {
-        appTitle: 'Kameti Hisab',
-        appSubtitle: 'Cloud Committee Ledger',
-        langSwitch: 'اردو',
-        backArrow: '←',
-        logout: 'Logout',
-        connecting: 'Connecting to cloud...',
-        yourKametis: 'Your Kametis',
-        newKameti: 'New Kameti',
-        noKametis: 'No kametis yet. Tap "+ New Kameti" to add your first one.',
-        monthlyLabel: 'Monthly',
-        membersWord: 'Members',
-        cashInHand: 'Cash in Hand',
-        monthCollected: 'This Month Jama',
-        kulJama: 'Kul Jama',
-        diGayi: 'Di Gayi',
-        pendingMembers: 'Baqi Members',
-        selectedMonth: 'Selected Month',
-        shareReport: 'Copy / WhatsApp Monthly Report',
-        searchPlaceholder: 'Search member name or phone...',
-        tabAll: 'Members',
-        tabPayouts: 'Nikal Gayi',
-        tabSchedule: 'Bari',
-        tabLedger: 'Ledger',
-        addMember: 'Add Member',
-        jamaBadge: 'Jama',
-        baqiBadge: 'Baqi',
-        paidOutBadge: 'Nikal Gayi',
-        bariPrefix: 'Bari',
-        noMembers: 'No members found. Tap "+ Add Member" below.',
-        noPayouts: 'No kameti payouts recorded yet.',
-        noScheduled: 'No planned payout months (Bari) assigned yet. Tap any member to set their Bari.',
-        markPaidOut: 'Mark Paid Out',
-        totalPaidIn: 'Paid In',
-        totalPaidOut: 'Paid Out',
-        netBalance: 'Balance',
-        grandTotal: 'Grand Total',
-        modalAddKametiTitle: 'New Kameti',
-        lblNewKametiName: 'Kameti Name *',
-        lblNewKametiAmount: 'Monthly Amount (Optional)',
-        lblNewKametiMonths: 'Total Months (Optional)',
-        saveKameti: 'Save Kameti',
-        modalAddMemberTitle: 'Add Member',
-        lblNewMemberName: 'Member Name *',
-        lblNewMemberPhone: 'Phone Number',
-        lblNewMemberPlannedMonth: 'Planned Payout Month / Bari (Optional)',
-        call: 'Call',
-        whatsappReminder: 'WhatsApp Reminder',
-        sectionA: 'A. Record Payment (Jama)',
-        payMonth: 'Month',
-        payDate: 'Date',
-        payAmount: 'Amount (Rs.)',
-        savePayment: '+ Save Payment (Jama)',
-        paymentHistory: 'Payment History',
-        noPayments: 'No payments recorded yet.',
-        sectionB: 'B. Planned Payout Month (Bari)',
-        sectionC: 'C. Kameti Nikal Gayi (Paid Out)',
-        payoutMonth: 'Payout Month',
-        payoutAmount: 'Payout Amount (Rs.)',
-        payoutNote: 'Note (Optional)',
-        savePayout: 'Save Payout Status',
-        save: 'Save',
-        deleteMember: 'Delete Member',
-        deleteBtn: 'Delete',
-        confirmCancel: 'Cancel',
-        confirmYes: 'Confirm',
-        confirmDeleteKameti: 'Delete this kameti and all its members?',
-        confirmDeleteMember: 'Delete this member permanently?',
-        confirmLogout: 'Are you sure you want to logout?',
-        toastSaved: 'Saved ✓',
-        toastCopied: 'Copied! Paste on WhatsApp.',
-        toastDeleted: 'Deleted.'
+        appTitle: 'Kameti Hisab', appSubtitle: 'Cloud Committee Ledger', langSwitch: 'اردو', backArrow: '←', logout: 'Logout',
+        connecting: 'Connecting to cloud...', yourKametis: 'Your Kametis', newKameti: 'New Kameti',
+        noKametis: 'No kametis yet. Tap "+ New Kameti" to add your first one.', monthlyLabel: 'Monthly', membersWord: 'Members',
+        cashInHand: 'Cash in Hand', monthCollected: 'This Month Jama', kulJama: 'Kul Jama', diGayi: 'Di Gayi',
+        pendingMembers: 'Baqi Members', selectedMonth: 'Selected Month', shareReport: 'Copy / WhatsApp Monthly Report',
+        searchPlaceholder: 'Search member name or phone...', tabAll: 'Members', tabPayouts: 'Nikal Gayi', tabSchedule: 'Bari',
+        tabLedger: 'Ledger', addMember: 'Add Member', jamaBadge: 'Jama', baqiBadge: 'Baqi', paidOutBadge: 'Nikal Gayi',
+        bariPrefix: 'Bari', noMembers: 'No members found. Tap "+ Add Member" below.', noPayouts: 'No kameti payouts recorded yet.',
+        noScheduled: 'No planned payout months (Bari) assigned yet. Tap any member to set their Bari.', markPaidOut: 'Mark Paid Out',
+        totalPaidIn: 'Paid In', totalPaidOut: 'Paid Out', netBalance: 'Balance', grandTotal: 'Grand Total',
+        modalAddKametiTitle: 'New Kameti', lblNewKametiName: 'Kameti Name *', lblNewKametiAmount: 'Monthly Amount (Optional)',
+        lblNewKametiMonths: 'Total Months (Optional)', saveKameti: 'Save Kameti', modalAddMemberTitle: 'Add Member',
+        lblNewMemberName: 'Member Name *', lblNewMemberPhone: 'Phone Number', lblNewMemberPlannedMonth: 'Planned Payout Month / Bari (Optional)',
+        call: 'Call', whatsappReminder: 'WhatsApp Reminder', sectionA: 'A. Record Payment (Jama)', payMonth: 'Month',
+        payDate: 'Date', payAmount: 'Amount (Rs.)', savePayment: '+ Save Payment (Jama)', paymentHistory: 'Payment History',
+        noPayments: 'No payments recorded yet.', sectionB: 'B. Planned Payout Month (Bari)', sectionC: 'C. Kameti Nikal Gayi (Paid Out)',
+        payoutMonth: 'Payout Month', payoutAmount: 'Payout Amount (Rs.)', payoutNote: 'Note (Optional)', savePayout: 'Save Payout Status',
+        save: 'Save', deleteMember: 'Delete Member', deleteBtn: 'Delete', confirmCancel: 'Cancel', confirmYes: 'Confirm',
+        confirmDeleteKameti: 'Delete this kameti and all its members?', confirmDeleteMember: 'Delete this member permanently?',
+        confirmLogout: 'Are you sure you want to logout?', toastSaved: 'Saved ✓', toastCopied: 'Copied! Paste on WhatsApp.', toastDeleted: 'Deleted.'
     },
     ur: {
-        appTitle: 'کمیٹی حساب',
-        appSubtitle: 'آن لائن کمیٹی رجسٹر',
-        langSwitch: 'English',
-        backArrow: '→',
-        logout: 'لاگ آؤٹ',
-        connecting: 'کلاؤڈ سے منسلک ہو رہا ہے...',
-        yourKametis: 'آپ کی کمیٹیاں',
-        newKameti: 'نئی کمیٹی',
-        noKametis: 'ابھی کوئی کمیٹی نہیں۔ شروع کرنے کے لیے "+ نئی کمیٹی" دبائیں۔',
-        monthlyLabel: 'ماہانہ',
-        membersWord: 'ممبرز',
-        cashInHand: 'ہاتھ میں رقم',
-        monthCollected: 'اس مہینے جمع',
-        kulJama: 'کل جمع',
-        diGayi: 'دی گئی',
-        pendingMembers: 'باقی ممبرز',
-        selectedMonth: 'منتخب مہینہ',
-        shareReport: 'ماہانہ رپورٹ کاپی / واٹس ایپ',
-        searchPlaceholder: 'نام یا فون نمبر تلاش کریں...',
-        tabAll: 'سب ممبرز',
-        tabPayouts: 'نکل گئی',
-        tabSchedule: 'باری',
-        tabLedger: 'حساب کتاب',
-        addMember: 'ممبر شامل کریں',
-        jamaBadge: 'جمع',
-        baqiBadge: 'باقی',
-        paidOutBadge: 'نکل گئی',
-        bariPrefix: 'باری',
-        noMembers: 'کوئی ممبر نہیں ملا۔ نیچے "+ ممبر شامل کریں" دبائیں۔',
-        noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔',
-        noScheduled: 'ابھی کسی کی باری سیٹ نہیں ہوئی۔ کسی ممبر پر کلک کر کے مہینہ منتخب کریں۔',
-        markPaidOut: 'کمیٹی دے دیں',
-        totalPaidIn: 'ہمارے پاس آئے',
-        totalPaidOut: 'ان کو گئے',
-        netBalance: 'باقی حساب',
-        grandTotal: 'کل میزان',
-        modalAddKametiTitle: 'نئی کمیٹی بنائیں',
-        lblNewKametiName: 'کمیٹی کا نام *',
-        lblNewKametiAmount: 'ماہانہ رقم (اختیاری)',
-        lblNewKametiMonths: 'کل مہینے (اختیاری)',
-        saveKameti: 'کمیٹی محفوظ کریں',
-        modalAddMemberTitle: 'ممبر شامل کریں',
-        lblNewMemberName: 'ممبر کا نام *',
-        lblNewMemberPhone: 'فون نمبر',
-        lblNewMemberPlannedMonth: 'کمیٹی کی متوقع باری (اختیاری)',
-        call: 'کال کریں',
-        whatsappReminder: 'واٹس ایپ یاد دہانی',
-        sectionA: 'الف۔ رقم جمع کریں (جمع)',
-        payMonth: 'مہینہ',
-        payDate: 'تاریخ',
-        payAmount: 'رقم (روپے)',
-        savePayment: '+ رقم محفوظ کریں (جمع)',
-        paymentHistory: 'ادائیگی کی تفصیل',
-        noPayments: 'ابھی کوئی ادائیگی درج نہیں۔',
-        sectionB: 'ب۔ متوقع باری کا مہینہ',
-        sectionC: 'ج۔ کمیٹی نکل گئی (ادائیگی)',
-        payoutMonth: 'نکلنے کا مہینہ',
-        payoutAmount: 'دی گئی رقم (روپے)',
-        payoutNote: 'نوٹ (اختیاری)',
-        savePayout: 'کمیٹی ادائیگی محفوظ کریں',
-        save: 'محفوظ کریں',
-        deleteMember: 'ممبر حذف کریں',
-        deleteBtn: 'حذف',
-        confirmCancel: 'نہیں',
-        confirmYes: 'جی ہاں',
-        confirmDeleteKameti: 'کیا آپ یہ کمیٹی اور اس کے تمام ممبرز حذف کرنا چاہتے ہیں؟',
-        confirmDeleteMember: 'کیا آپ یہ ممبر حذف کرنا چاہتے ہیں؟',
-        confirmLogout: 'کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟',
-        toastSaved: 'محفوظ ہو گیا ✓',
-        toastCopied: 'کاپی ہو گیا! واٹس ایپ پر پیسٹ کریں۔',
-        toastDeleted: 'حذف ہو گیا۔'
+        appTitle: 'کمیٹی حساب', appSubtitle: 'آن لائن کمیٹی رجسٹر', langSwitch: 'English', backArrow: '→', logout: 'لاگ آؤٹ',
+        connecting: 'کلاؤڈ سے منسلک ہو رہا ہے...', yourKametis: 'آپ کی کمیٹیاں', newKameti: 'نئی کمیٹی',
+        noKametis: 'ابھی کوئی کمیٹی نہیں۔ شروع کرنے کے لیے "+ نئی کمیٹی" دبائیں۔', monthlyLabel: 'ماہانہ', membersWord: 'ممبرز',
+        cashInHand: 'ہاتھ میں رقم', monthCollected: 'اس مہینے جمع', kulJama: 'کل جمع', diGayi: 'دی گئی',
+        pendingMembers: 'باقی ممبرز', selectedMonth: 'منتخب مہینہ', shareReport: 'ماہانہ رپورٹ کاپی / واٹس ایپ',
+        searchPlaceholder: 'نام یا فون نمبر تلاش کریں...', tabAll: 'سب ممبرز', tabPayouts: 'نکل گئی', tabSchedule: 'باری',
+        tabLedger: 'حساب کتاب', addMember: 'ممبر شامل کریں', jamaBadge: 'جمع', baqiBadge: 'باقی', paidOutBadge: 'نکل گئی',
+        bariPrefix: 'باری', noMembers: 'کوئی ممبر نہیں ملا۔ نیچے "+ ممبر شامل کریں" دبائیں۔', noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔',
+        noScheduled: 'ابھی کسی کی باری سیٹ نہیں ہوئی۔ کسی ممبر پر کلک کر کے مہینہ منتخب کریں۔', markPaidOut: 'کمیٹی دے دیں',
+        totalPaidIn: 'ہمارے پاس آئے', totalPaidOut: 'ان کو گئے', netBalance: 'باقی حساب', grandTotal: 'کل میزان',
+        modalAddKametiTitle: 'نئی کمیٹی بنائیں', lblNewKametiName: 'کمیٹی کا نام *', lblNewKametiAmount: 'ماہانہ رقم (اختیاری)',
+        lblNewKametiMonths: 'کل مہینے (اختیاری)', saveKameti: 'کمیٹی محفوظ کریں', modalAddMemberTitle: 'ممبر شامل کریں',
+        lblNewMemberName: 'ممبر کا نام *', lblNewMemberPhone: 'فون نمبر', lblNewMemberPlannedMonth: 'کمیٹی کی متوقع باری (اختیاری)',
+        call: 'کال کریں', whatsappReminder: 'واٹس ایپ یاد دہانی', sectionA: 'الف۔ رقم جمع کریں (جمع)', payMonth: 'مہینہ',
+        payDate: 'تاریخ', payAmount: 'رقم (روپے)', savePayment: '+ رقم محفوظ کریں (جمع)', paymentHistory: 'ادائیگی کی تفصیل',
+        noPayments: 'ابھی کوئی ادائیگی درج نہیں۔', sectionB: 'ب۔ متوقع باری کا مہینہ', sectionC: 'ج۔ کمیٹی نکل گئی (ادائیگی)',
+        payoutMonth: 'نکلنے کا مہینہ', payoutAmount: 'دی گئی رقم (روپے)', payoutNote: 'نوٹ (اختیاری)', savePayout: 'کمیٹی ادائیگی محفوظ کریں',
+        save: 'محفوظ کریں', deleteMember: 'ممبر حذف کریں', deleteBtn: 'حذف', confirmCancel: 'نہیں', confirmYes: 'جی ہاں',
+        confirmDeleteKameti: 'کیا آپ یہ کمیٹی اور اس کے تمام ممبرز حذف کرنا چاہتے ہیں؟', confirmDeleteMember: 'کیا آپ یہ ممبر حذف کرنا چاہتے ہیں؟',
+        confirmLogout: 'کیا آپ لاگ آؤٹ کرنا چاہتے ہیں؟', toastSaved: 'محفوظ ہو گیا ✓', toastCopied: 'کاپی ہو گیا! واٹس ایپ پر پیسٹ کریں۔', toastDeleted: 'حذف ہو گیا۔'
     }
 };
 
-// --- Helpers ---
-function normalizePhone(raw) {
-    return String(raw || '').replace(/\D/g, '');
-}
-function phoneToEmail(rawPhone) {
-    const clean = normalizePhone(rawPhone);
-    return `${clean}@kametihisab.app`;
-}
+function normalizePhone(raw) { return String(raw || '').replace(/\D/g, ''); }
+function phoneToEmail(rawPhone) { return `${normalizePhone(rawPhone)}@kametihisab.app`; }
 function getCurrentMonthStr() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
-function getTodayDateStr() {
-    return new Date().toISOString().split('T')[0];
-}
+function getTodayDateStr() { return new Date().toISOString().split('T')[0]; }
 function shiftMonth(ym, delta) {
     const parts = (ym || getCurrentMonthStr()).split('-').map(Number);
     const d = new Date(parts[0], (parts[1] - 1) + delta, 1);
@@ -789,45 +643,22 @@ function formatMonthPretty(ym) {
     if (parts.length !== 2 || isNaN(parts[0]) || isNaN(parts[1])) return ym;
     return new Date(parts[0], parts[1] - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
-function formatRs(num) {
-    return 'Rs. ' + Number(num || 0).toLocaleString('en-PK');
-}
+function formatRs(num) { return 'Rs. ' + Number(num || 0).toLocaleString('en-PK'); }
 function escapeHtml(str) {
-    return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// --- App State ---
 let currentLang = localStorage.getItem(LANG_KEY) === 'ur' ? 'ur' : 'en';
-let currentUser = null;
-let currentProfile = null;
-let kametis = [];
-let activeKametiId = null;
-let selectedMonth = getCurrentMonthStr();
-let activeTab = 'all';
-let searchTerm = '';
-let editingMemberId = null;
-let isAdminView = false;
-let adminUsersCache = [];
-let unsubscribeUserData = null;
+let currentUser = null, currentProfile = null, kametis = [], activeKametiId = null;
+let selectedMonth = getCurrentMonthStr(), activeTab = 'all', searchTerm = '', editingMemberId = null;
+let isAdminView = false, adminUsersCache = [], unsubscribeUserData = null;
 
-function t(key) {
-    return I18N[currentLang][key] || I18N.en[key] || key;
-}
-
-function getActiveKameti() {
-    return kametis.find((k) => k.id === activeKametiId) || null;
-}
+function t(key) { return I18N[currentLang][key] || I18N.en[key] || key; }
+function getActiveKameti() { return kametis.find((k) => k.id === activeKametiId) || null; }
 
 function setSyncStatus(status) {
     const pill = document.getElementById('syncPill');
-    if (!currentUser || isAdminView) {
-        pill.classList.add('hidden');
-        return;
-    }
+    if (!currentUser || isAdminView) { pill.classList.add('hidden'); return; }
     pill.classList.remove('hidden');
     if (status === 'syncing') {
         pill.textContent = 'Syncing...';
@@ -841,24 +672,15 @@ function setSyncStatus(status) {
     }
 }
 
-// Save to localStorage cache + Firestore immediately
 async function persistKametis() {
     if (!currentUser) return;
     const uid = currentUser.uid;
-    // Fast local cache
-    try {
-        localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(kametis));
-    } catch (_) {}
-
+    try { localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(kametis)); } catch (_) {}
     setSyncStatus('syncing');
     try {
         const totalMembers = kametis.reduce((sum, k) => sum + (k.members ? k.members.length : 0), 0);
         await setDoc(doc(db, 'userData', uid), { kametis, lastUpdated: new Date().toISOString() }, { merge: true });
-        await setDoc(doc(db, 'users', uid), {
-            kametiCount: kametis.length,
-            memberCount: totalMembers,
-            lastUpdated: new Date().toISOString()
-        }, { merge: true });
+        await setDoc(doc(db, 'users', uid), { kametiCount: kametis.length, memberCount: totalMembers, lastUpdated: new Date().toISOString() }, { merge: true });
         setSyncStatus('saved');
     } catch (err) {
         console.error('Sync error:', err);
@@ -866,7 +688,6 @@ async function persistKametis() {
     }
 }
 
-// --- Toast & Confirm ---
 let toastTimer = null;
 function showToast(msg) {
     const box = document.getElementById('toast');
@@ -884,193 +705,89 @@ function askConfirm(msg, onOk) {
     confirmCallback = onOk;
     openModal('confirmModal');
 }
-document.getElementById('btnConfirmCancel').addEventListener('click', () => {
-    confirmCallback = null;
-    closeModal('confirmModal');
-});
-document.getElementById('btnConfirmYes').addEventListener('click', () => {
-    const fn = confirmCallback;
-    confirmCallback = null;
-    closeModal('confirmModal');
-    if (fn) fn();
-});
+document.getElementById('btnConfirmCancel').addEventListener('click', () => { confirmCallback = null; closeModal('confirmModal'); });
+document.getElementById('btnConfirmYes').addEventListener('click', () => { const fn = confirmCallback; confirmCallback = null; closeModal('confirmModal'); if (fn) fn(); });
 
-function openModal(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.remove('hidden');
-    el.classList.add('flex');
-}
-function closeModal(id) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.add('hidden');
-    el.classList.remove('flex');
-}
-document.querySelectorAll('[data-close]').forEach((btn) => {
-    btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close')));
-});
+function openModal(id) { const el = document.getElementById(id); if (el) { el.classList.remove('hidden'); el.classList.add('flex'); } }
+function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
+document.querySelectorAll('[data-close]').forEach((btn) => btn.addEventListener('click', () => closeModal(btn.getAttribute('data-close'))));
 
 function copyToClipboard(text) {
     try {
         const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.focus();
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
         showToast(t('toastCopied'));
     } catch (_) {}
 }
 
-// --- Language Switch ---
 function applyLanguage() {
     const isUr = currentLang === 'ur';
     document.documentElement.lang = isUr ? 'ur' : 'en';
     document.documentElement.dir = isUr ? 'rtl' : 'ltr';
-
-    document.getElementById('btnLangToggle').textContent = t('langSwitch');
-    document.getElementById('backArrow').textContent = t('backArrow');
-    document.getElementById('btnLogout').textContent = t('logout');
-    document.getElementById('lblConnecting').textContent = t('connecting');
-
-    document.getElementById('homeSectionTitle').textContent = t('yourKametis');
-    document.getElementById('lblAddKametiBtn').textContent = t('newKameti');
-    document.getElementById('lblCalendarMonth').textContent = t('selectedMonth');
-    document.getElementById('lblCashInHand').textContent = t('cashInHand');
-    document.getElementById('lblMonthCollected').textContent = t('monthCollected');
-    document.getElementById('lblTotalCollected').textContent = t('kulJama');
-    document.getElementById('lblTotalPayouts').textContent = t('diGayi');
-    document.getElementById('lblPendingMembers').textContent = t('pendingMembers');
-    document.getElementById('lblShareReportBtn').textContent = t('shareReport');
+    const map = {
+        btnLangToggle: 'langSwitch', backArrow: 'backArrow', btnLogout: 'logout', lblConnecting: 'connecting',
+        homeSectionTitle: 'yourKametis', lblAddKametiBtn: 'newKameti', lblCalendarMonth: 'selectedMonth',
+        lblCashInHand: 'cashInHand', lblMonthCollected: 'monthCollected', lblTotalCollected: 'kulJama',
+        lblTotalPayouts: 'diGayi', lblPendingMembers: 'pendingMembers', lblShareReportBtn: 'shareReport',
+        lblTabAll: 'tabAll', lblTabPayouts: 'tabPayouts', lblTabSchedule: 'tabSchedule', lblTabLedger: 'tabLedger',
+        lblFabAddMember: 'addMember', modalAddKametiTitle: 'modalAddKametiTitle', lblNewKametiName: 'lblNewKametiName',
+        lblNewKametiAmount: 'lblNewKametiAmount', lblNewKametiMonths: 'lblNewKametiMonths', btnSubmitKameti: 'saveKameti',
+        modalAddMemberTitle: 'modalAddMemberTitle', lblNewMemberName: 'lblNewMemberName', lblNewMemberPhone: 'lblNewMemberPhone',
+        lblNewMemberPlannedMonth: 'lblNewMemberPlannedMonth', lblCall: 'call', lblWhatsApp: 'whatsappReminder',
+        lblSectionA: 'sectionA', lblPayMonth: 'payMonth', lblPayDate: 'payDate', lblPayAmount: 'payAmount',
+        btnAddPayment: 'savePayment', lblPaymentHistory: 'paymentHistory', lblSectionB: 'sectionB',
+        btnSavePlannedMonth: 'save', lblSectionC: 'sectionC', lblPayoutMonth: 'payoutMonth',
+        lblPayoutAmount: 'payoutAmount', lblPayoutNote: 'payoutNote', btnSavePayout: 'savePayout', btnDeleteMember: 'deleteMember'
+    };
+    Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
     document.getElementById('memberSearchInput').placeholder = t('searchPlaceholder');
-
-    document.getElementById('lblTabAll').textContent = t('tabAll');
-    document.getElementById('lblTabPayouts').textContent = t('tabPayouts');
-    document.getElementById('lblTabSchedule').textContent = t('tabSchedule');
-    document.getElementById('lblTabLedger').textContent = t('tabLedger');
-    document.getElementById('lblFabAddMember').textContent = t('addMember');
-
-    document.getElementById('modalAddKametiTitle').textContent = t('modalAddKametiTitle');
-    document.getElementById('lblNewKametiName').textContent = t('lblNewKametiName');
-    document.getElementById('lblNewKametiAmount').textContent = t('lblNewKametiAmount');
-    document.getElementById('lblNewKametiMonths').textContent = t('lblNewKametiMonths');
-    document.getElementById('btnSubmitKameti').textContent = t('saveKameti');
-
-    document.getElementById('modalAddMemberTitle').textContent = t('modalAddMemberTitle');
-    document.getElementById('lblNewMemberName').textContent = t('lblNewMemberName');
-    document.getElementById('lblNewMemberPhone').textContent = t('lblNewMemberPhone');
-    document.getElementById('lblNewMemberPlannedMonth').textContent = t('lblNewMemberPlannedMonth');
-    document.getElementById('btnSubmitMember').textContent = t('addMember');
-
-    document.getElementById('lblCall').textContent = t('call');
-    document.getElementById('lblWhatsApp').textContent = t('whatsappReminder');
-    document.getElementById('lblSectionA').textContent = t('sectionA');
-    document.getElementById('lblPayMonth').textContent = t('payMonth');
-    document.getElementById('lblPayDate').textContent = t('payDate');
-    document.getElementById('lblPayAmount').textContent = t('payAmount');
-    document.getElementById('btnAddPayment').textContent = t('savePayment');
-    document.getElementById('lblPaymentHistory').textContent = t('paymentHistory');
-    document.getElementById('lblSectionB').textContent = t('sectionB');
-    document.getElementById('btnSavePlannedMonth').textContent = t('save');
-    document.getElementById('lblSectionC').textContent = t('sectionC');
-    document.getElementById('lblPayoutMonth').textContent = t('payoutMonth');
-    document.getElementById('lblPayoutAmount').textContent = t('payoutAmount');
-    document.getElementById('lblPayoutNote').textContent = t('payoutNote');
-    document.getElementById('btnSavePayout').textContent = t('savePayout');
-    document.getElementById('btnDeleteMember').textContent = t('deleteMember');
-
     renderScreen();
 }
-
 document.getElementById('btnLangToggle').addEventListener('click', () => {
     currentLang = currentLang === 'ur' ? 'en' : 'ur';
     localStorage.setItem(LANG_KEY, currentLang);
     applyLanguage();
 });
 
-// --- Auth UI Switching ---
 function showAuthView(view = 'signup', prefillPhone = '', errorMsg = '') {
     document.getElementById('signUpCard').classList.toggle('hidden', view !== 'signup');
     document.getElementById('loginCard').classList.toggle('hidden', view !== 'login');
     document.getElementById('signUpError').classList.add('hidden');
     document.getElementById('loginError').classList.add('hidden');
-
-    if (view === 'login' && prefillPhone) {
-        document.getElementById('liPhone').value = prefillPhone;
-    }
+    if (view === 'login' && prefillPhone) document.getElementById('liPhone').value = prefillPhone;
     if (errorMsg) {
         const errEl = document.getElementById(view === 'login' ? 'loginError' : 'signUpError');
-        errEl.textContent = errorMsg;
-        errEl.classList.remove('hidden');
+        errEl.textContent = errorMsg; errEl.classList.remove('hidden');
     }
 }
-
 document.getElementById('btnSwitchToLogin').addEventListener('click', () => showAuthView('login'));
 document.getElementById('btnSwitchToSignUp').addEventListener('click', () => showAuthView('signup'));
 
-// --- Sign Up Handler ---
 document.getElementById('signUpForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('suName').value.trim();
-    const rawPhone = document.getElementById('suPhone').value.trim();
-    const phone = normalizePhone(rawPhone);
+    const phone = normalizePhone(document.getElementById('suPhone').value.trim());
     const password = document.getElementById('suPassword').value;
     const errEl = document.getElementById('signUpError');
     const btn = document.getElementById('btnSignUpSubmit');
     const lbl = document.getElementById('lblSignUpBtn');
-
     errEl.classList.add('hidden');
-    if (phone.length < 7) {
-        errEl.textContent = 'Please enter a valid phone number.';
-        errEl.classList.remove('hidden');
-        return;
-    }
-
-    btn.disabled = true;
-    lbl.innerHTML = `<span class="spinner"></span>`;
-
+    if (phone.length < 7) { errEl.textContent = 'Please enter a valid phone number.'; errEl.classList.remove('hidden'); return; }
+    btn.disabled = true; lbl.innerHTML = `<span class="spinner"></span>`;
     try {
-        const email = phoneToEmail(phone);
-        const cred = await createUserWithEmailAndPassword(auth, email, password);
-        const uid = cred.user.uid;
-        const nowIso = new Date().toISOString();
-
-        // Save profile (no plaintext password)
-        await setDoc(doc(db, 'users', uid), {
-            uid,
-            name,
-            phone,
-            createdAt: nowIso,
-            kametiCount: 0,
-            memberCount: 0,
-            lastUpdated: nowIso
-        });
-
-        await setDoc(doc(db, 'userData', uid), {
-            kametis: [],
-            lastUpdated: nowIso
-        });
-
+        const cred = await createUserWithEmailAndPassword(auth, phoneToEmail(phone), password);
+        const uid = cred.user.uid, nowIso = new Date().toISOString();
+        await setDoc(doc(db, 'users', uid), { uid, name, phone, createdAt: nowIso, kametiCount: 0, memberCount: 0, lastUpdated: nowIso });
+        await setDoc(doc(db, 'userData', uid), { kametis: [], lastUpdated: nowIso });
         currentProfile = { uid, name, phone };
         showToast('Account created!');
     } catch (err) {
-        if (err.code === 'auth/email-already-in-use') {
-            showAuthView('login', phone, 'An account with this phone number already exists. Please log in.');
-        } else {
-            errEl.textContent = err.message || 'Sign up failed. Please try again.';
-            errEl.classList.remove('hidden');
-        }
-    } finally {
-        btn.disabled = false;
-        lbl.textContent = 'Sign Up / اکاؤنٹ بنائیں';
-    }
+        if (err.code === 'auth/email-already-in-use') showAuthView('login', phone, 'An account with this phone number already exists. Please log in.');
+        else { errEl.textContent = err.message || 'Sign up failed. Please try again.'; errEl.classList.remove('hidden'); }
+    } finally { btn.disabled = false; lbl.textContent = 'Sign Up / اکاؤنٹ بنائیں'; }
 });
 
-// --- Login Handler ---
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const phone = normalizePhone(document.getElementById('liPhone').value.trim());
@@ -1078,174 +795,81 @@ document.getElementById('loginForm').addEventListener('submit', async (e) => {
     const errEl = document.getElementById('loginError');
     const btn = document.getElementById('btnLoginSubmit');
     const lbl = document.getElementById('lblLoginBtn');
-
     errEl.classList.add('hidden');
-    if (phone.length < 7) {
-        errEl.textContent = 'Please enter a valid phone number.';
-        errEl.classList.remove('hidden');
-        return;
-    }
-
-    btn.disabled = true;
-    lbl.innerHTML = `<span class="spinner"></span>`;
-
+    if (phone.length < 7) { errEl.textContent = 'Please enter a valid phone number.'; errEl.classList.remove('hidden'); return; }
+    btn.disabled = true; lbl.innerHTML = `<span class="spinner"></span>`;
     try {
-        const email = phoneToEmail(phone);
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth, phoneToEmail(phone), password);
         showToast('Logged in!');
-    } catch (err) {
-        errEl.textContent = 'Invalid phone number or password. Please try again.';
-        errEl.classList.remove('hidden');
-    } finally {
-        btn.disabled = false;
-        lbl.textContent = 'Login / لاگ ان کریں';
-    }
+    } catch (_) {
+        errEl.textContent = 'Invalid phone number or password. Please try again.'; errEl.classList.remove('hidden');
+    } finally { btn.disabled = false; lbl.textContent = 'Login / لاگ ان کریں'; }
 });
 
-// --- Logout ---
 document.getElementById('btnLogout').addEventListener('click', () => {
     askConfirm(t('confirmLogout'), async () => {
-        if (unsubscribeUserData) {
-            unsubscribeUserData();
-            unsubscribeUserData = null;
-        }
+        if (unsubscribeUserData) { unsubscribeUserData(); unsubscribeUserData = null; }
         await signOut(auth);
-        activeKametiId = null;
-        kametis = [];
-        currentProfile = null;
+        activeKametiId = null; kametis = []; currentProfile = null;
     });
 });
 
-// --- Firebase Auth State Observer ---
 onAuthStateChanged(auth, async (user) => {
     document.getElementById('authLoadingScreen').classList.add('hidden');
-
-    if (unsubscribeUserData) {
-        unsubscribeUserData();
-        unsubscribeUserData = null;
-    }
-
-    if (!user) {
-        currentUser = null;
-        currentProfile = null;
-        activeKametiId = null;
-        kametis = [];
-        renderScreen();
-        return;
-    }
-
+    if (unsubscribeUserData) { unsubscribeUserData(); unsubscribeUserData = null; }
+    if (!user) { currentUser = null; currentProfile = null; activeKametiId = null; kametis = []; renderScreen(); return; }
     currentUser = user;
     const uid = user.uid;
-
-    // Load fast offline cache first
-    try {
-        const cached = localStorage.getItem(CACHE_KEY_PREFIX + uid);
-        if (cached) kametis = JSON.parse(cached) || [];
-    } catch (_) {}
-
-    // Load user profile
-    try {
-        const pSnap = await getDoc(doc(db, 'users', uid));
-        if (pSnap.exists()) {
-            currentProfile = pSnap.data();
-        }
-    } catch (_) {}
-
+    try { const cached = localStorage.getItem(CACHE_KEY_PREFIX + uid); if (cached) kametis = JSON.parse(cached) || []; } catch (_) {}
+    try { const pSnap = await getDoc(doc(db, 'users', uid)); if (pSnap.exists()) currentProfile = pSnap.data(); } catch (_) {}
     renderScreen();
-
-    // Real-time Firestore listener
     unsubscribeUserData = onSnapshot(doc(db, 'userData', uid), (snap) => {
-        if (snap.exists()) {
-            const data = snap.data();
-            if (Array.isArray(data.kametis)) {
-                kametis = data.kametis;
-                try {
-                    localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(kametis));
-                } catch (_) {}
-            }
+        if (snap.exists() && Array.isArray(snap.data().kametis)) {
+            kametis = snap.data().kametis;
+            try { localStorage.setItem(CACHE_KEY_PREFIX + uid, JSON.stringify(kametis)); } catch (_) {}
         }
         setSyncStatus('saved');
         if (!isAdminView) renderScreen();
-    }, () => {
-        setSyncStatus('error');
-    });
+    }, () => setSyncStatus('error'));
 });
 
-// --- Calculations ---
-function getMemberPaidTotal(m) {
-    return (m.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-}
-function getMemberPaidInMonth(m, ym) {
-    return (m.payments || [])
-        .filter((p) => p.month === ym)
-        .reduce((sum, p) => sum + (Number(p.amount) || 0), 0);
-}
-function getMemberPayoutAmount(m) {
-    return m.payout && m.payout.received ? (Number(m.payout.amount) || 0) : 0;
-}
+function getMemberPaidTotal(m) { return (m.payments || []).reduce((sum, p) => sum + (Number(p.amount) || 0), 0); }
+function getMemberPaidInMonth(m, ym) { return (m.payments || []).filter((p) => p.month === ym).reduce((sum, p) => sum + (Number(p.amount) || 0), 0); }
+function getMemberPayoutAmount(m) { return m.payout && m.payout.received ? (Number(m.payout.amount) || 0) : 0; }
 
-// --- Screen Router & Renderer ---
 function renderScreen() {
-    const authScreen = document.getElementById('authScreen');
-    const home = document.getElementById('homeScreen');
-    const detail = document.getElementById('detailScreen');
-    const admin = document.getElementById('adminScreen');
-    const btnBack = document.getElementById('btnBack');
-    const fab = document.getElementById('fabAddMember');
-    const userStrip = document.getElementById('userHeaderStrip');
-    const syncPill = document.getElementById('syncPill');
+    const authScreen = document.getElementById('authScreen'), home = document.getElementById('homeScreen');
+    const detail = document.getElementById('detailScreen'), admin = document.getElementById('adminScreen');
+    const btnBack = document.getElementById('btnBack'), fab = document.getElementById('fabAddMember');
+    const userStrip = document.getElementById('userHeaderStrip'), syncPill = document.getElementById('syncPill');
 
     if (isAdminView) {
-        authScreen.classList.add('hidden');
-        home.classList.add('hidden');
-        detail.classList.add('hidden');
+        [authScreen, home, detail, btnBack, fab, userStrip, syncPill].forEach((el) => el.classList.add('hidden'));
         admin.classList.remove('hidden');
-        btnBack.classList.add('hidden');
-        fab.classList.add('hidden');
-        userStrip.classList.add('hidden');
-        syncPill.classList.add('hidden');
         document.getElementById('headerTitle').textContent = 'Admin Panel';
         document.getElementById('headerSubtitle').textContent = 'Kameti Hisab Cloud';
         return;
     }
-
     admin.classList.add('hidden');
-
     if (!currentUser) {
         authScreen.classList.remove('hidden');
-        home.classList.add('hidden');
-        detail.classList.add('hidden');
-        btnBack.classList.add('hidden');
-        fab.classList.add('hidden');
-        userStrip.classList.add('hidden');
-        syncPill.classList.add('hidden');
+        [home, detail, btnBack, fab, userStrip, syncPill].forEach((el) => el.classList.add('hidden'));
         document.getElementById('headerTitle').textContent = t('appTitle');
         document.getElementById('headerSubtitle').textContent = t('appSubtitle');
         return;
     }
-
     authScreen.classList.add('hidden');
     const k = getActiveKameti();
-
     if (!k) {
-        activeKametiId = null;
-        home.classList.remove('hidden');
-        detail.classList.add('hidden');
-        btnBack.classList.add('hidden');
-        fab.classList.add('hidden');
-        userStrip.classList.remove('hidden');
-        syncPill.classList.remove('hidden');
+        activeKametiId = null; home.classList.remove('hidden'); detail.classList.add('hidden');
+        btnBack.classList.add('hidden'); fab.classList.add('hidden'); userStrip.classList.remove('hidden'); syncPill.classList.remove('hidden');
         document.getElementById('headerTitle').textContent = t('appTitle');
         document.getElementById('headerSubtitle').textContent = t('appSubtitle');
         document.getElementById('headerUserName').textContent = (currentProfile && currentProfile.name) ? currentProfile.name : 'User';
         renderHome();
     } else {
-        home.classList.add('hidden');
-        detail.classList.remove('hidden');
-        btnBack.classList.remove('hidden');
-        fab.classList.remove('hidden');
-        userStrip.classList.add('hidden');
-        syncPill.classList.remove('hidden');
+        home.classList.add('hidden'); detail.classList.remove('hidden');
+        btnBack.classList.remove('hidden'); fab.classList.remove('hidden'); userStrip.classList.add('hidden'); syncPill.classList.remove('hidden');
         document.getElementById('headerTitle').textContent = k.name;
         const subParts = [];
         if (k.monthlyAmount > 0) subParts.push(`${t('monthlyLabel')}: ${formatRs(k.monthlyAmount)}`);
@@ -1258,115 +882,69 @@ function renderScreen() {
 function renderHome() {
     const list = document.getElementById('kametiList');
     document.getElementById('kametiCountBadge').textContent = kametis.length;
-
     if (kametis.length === 0) {
-        list.innerHTML = `
-            <div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">
-                <div class="text-3xl mb-2">📒</div>
-                ${escapeHtml(t('noKametis'))}
-            </div>
-        `;
+        list.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold"><div class="text-3xl mb-2">📒</div>${escapeHtml(t('noKametis'))}</div>`;
         return;
     }
-
     list.innerHTML = kametis.map((k) => {
         const members = k.members || [];
         const totalIn = members.reduce((s, m) => s + getMemberPaidTotal(m), 0);
         const totalOut = members.reduce((s, m) => s + getMemberPayoutAmount(m), 0);
         const cashInHand = totalIn - totalOut;
-        return `
-            <article data-open-k="${k.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 hover:border-teal-400 transition cursor-pointer space-y-3">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(k.name)}</h3>
-                        ${k.monthlyAmount > 0 ? `<p class="text-xs font-semibold text-teal-700 mt-0.5">${escapeHtml(t('monthlyLabel'))}: <span class="num-ltr">${formatRs(k.monthlyAmount)}</span></p>` : ''}
-                    </div>
-                    <button data-del-k="${k.id}" class="shrink-0 min-h-[36px] text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">
-                        ${escapeHtml(t('deleteBtn'))}
-                    </button>
+        return `<article data-open-k="${k.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-teal-100 hover:border-teal-400 transition cursor-pointer space-y-3">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 class="text-lg font-extrabold text-slate-900 truncate">${escapeHtml(k.name)}</h3>
+                    ${k.monthlyAmount > 0 ? `<p class="text-xs font-semibold text-teal-700 mt-0.5">${escapeHtml(t('monthlyLabel'))}: <span class="num-ltr">${formatRs(k.monthlyAmount)}</span></p>` : ''}
                 </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <div class="text-xs font-bold text-slate-600">
-                        ${escapeHtml(t('membersWord'))}: <span class="text-slate-900 font-extrabold num-ltr">${members.length}</span>
-                    </div>
-                    <div class="text-xs font-extrabold px-2.5 py-1 rounded-full ${cashInHand >= 0 ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} num-ltr">
-                        ${escapeHtml(t('cashInHand'))}: ${formatRs(cashInHand)}
-                    </div>
-                </div>
-            </article>
-        `;
+                <button data-del-k="${k.id}" class="shrink-0 min-h-[36px] text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">${escapeHtml(t('deleteBtn'))}</button>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div class="text-xs font-bold text-slate-600">${escapeHtml(t('membersWord'))}: <span class="text-slate-900 font-extrabold num-ltr">${members.length}</span></div>
+                <div class="text-xs font-extrabold px-2.5 py-1 rounded-full ${cashInHand >= 0 ? 'bg-teal-50 text-teal-800 border border-teal-200' : 'bg-rose-50 text-rose-700 border border-rose-200'} num-ltr">${escapeHtml(t('cashInHand'))}: ${formatRs(cashInHand)}</div>
+            </div>
+        </article>`;
     }).join('');
-
-    list.querySelectorAll('[data-open-k]').forEach((card) => {
-        card.addEventListener('click', (e) => {
-            if (e.target.closest('[data-del-k]')) return;
-            activeKametiId = card.getAttribute('data-open-k');
-            activeTab = 'all';
-            searchTerm = '';
-            document.getElementById('memberSearchInput').value = '';
-            renderScreen();
+    list.querySelectorAll('[data-open-k]').forEach((card) => card.addEventListener('click', (e) => {
+        if (e.target.closest('[data-del-k]')) return;
+        activeKametiId = card.getAttribute('data-open-k'); activeTab = 'all'; searchTerm = '';
+        document.getElementById('memberSearchInput').value = ''; renderScreen();
+    }));
+    list.querySelectorAll('[data-del-k]').forEach((btn) => btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        askConfirm(t('confirmDeleteKameti'), async () => {
+            kametis = kametis.filter((x) => x.id !== btn.getAttribute('data-del-k'));
+            await persistKametis(); showToast(t('toastDeleted')); renderScreen();
         });
-    });
-
-    list.querySelectorAll('[data-del-k]').forEach((btn) => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const id = btn.getAttribute('data-del-k');
-            askConfirm(t('confirmDeleteKameti'), async () => {
-                kametis = kametis.filter((x) => x.id !== id);
-                await persistKametis();
-                showToast(t('toastDeleted'));
-                renderScreen();
-            });
-        });
-    });
+    }));
 }
 
 function renderDetail(k) {
     document.getElementById('monthPickerInput').value = selectedMonth;
     const members = k.members || [];
-    let totalCollected = 0;
-    let totalPayouts = 0;
-    let thisMonthCollected = 0;
-    let pendingCount = 0;
-    let payoutsCount = 0;
-    let scheduledCount = 0;
-
+    let totalCollected = 0, totalPayouts = 0, thisMonthCollected = 0, pendingCount = 0, payoutsCount = 0, scheduledCount = 0;
     members.forEach((m) => {
         totalCollected += getMemberPaidTotal(m);
         const pm = getMemberPaidInMonth(m, selectedMonth);
         thisMonthCollected += pm;
         if (pm <= 0) pendingCount++;
-        if (m.payout && m.payout.received) {
-            totalPayouts += Number(m.payout.amount) || 0;
-            payoutsCount++;
-        }
+        if (m.payout && m.payout.received) { totalPayouts += Number(m.payout.amount) || 0; payoutsCount++; }
         if (m.plannedPayoutMonth) scheduledCount++;
     });
-
     document.getElementById('statCashInHand').textContent = formatRs(totalCollected - totalPayouts);
     document.getElementById('statMonthCollected').textContent = formatRs(thisMonthCollected);
     document.getElementById('statTotalCollected').textContent = formatRs(totalCollected);
     document.getElementById('statTotalPayouts').textContent = formatRs(totalPayouts);
     document.getElementById('statPendingMembers').textContent = pendingCount;
-
     document.getElementById('tabAllCount').textContent = `(${members.length})`;
     document.getElementById('tabPayoutsCount').textContent = `(${payoutsCount})`;
     document.getElementById('tabScheduleCount').textContent = `(${scheduledCount})`;
-
     document.querySelectorAll('.kameti-tab').forEach((btn) => {
         const isAct = btn.getAttribute('data-tab') === activeTab;
-        btn.className = isAct
-            ? 'kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-extrabold transition bg-white text-teal-800 shadow-sm cursor-pointer leading-tight'
-            : 'kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-600 cursor-pointer leading-tight';
+        btn.className = isAct ? 'kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-extrabold transition bg-white text-teal-800 shadow-sm cursor-pointer leading-tight' : 'kameti-tab min-h-[44px] py-2 px-1 rounded-xl text-[11px] font-bold transition text-slate-600 cursor-pointer leading-tight';
     });
-
     const q = searchTerm.trim().toLowerCase();
-    const filtered = members.filter((m) => {
-        if (!q) return true;
-        return (m.name || '').toLowerCase().includes(q) || (m.phone || '').toLowerCase().includes(q);
-    });
-
+    const filtered = members.filter((m) => !q || (m.name || '').toLowerCase().includes(q) || (m.phone || '').toLowerCase().includes(q));
     const wrap = document.getElementById('tabContent');
     if (activeTab === 'all') renderTabAll(wrap, filtered);
     else if (activeTab === 'payouts') renderTabPayouts(wrap, filtered);
@@ -1375,522 +953,256 @@ function renderDetail(k) {
 }
 
 function renderTabAll(wrap, members) {
-    if (members.length === 0) {
-        wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noMembers'))}</div>`;
-        return;
-    }
+    if (!members.length) { wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noMembers'))}</div>`; return; }
     wrap.innerHTML = members.map((m) => {
-        const paidMonth = getMemberPaidInMonth(m, selectedMonth);
-        const totalPaid = getMemberPaidTotal(m);
-        const statusBadge = paidMonth > 0
-            ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓ ${escapeHtml(t('jamaBadge'))} (${formatRs(paidMonth)})</span>`
-            : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">⏳ ${escapeHtml(t('baqiBadge'))}</span>`;
-        const plannedBadge = m.plannedPayoutMonth
-            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">📅 ${escapeHtml(t('bariPrefix'))}: <span class="num-ltr">${formatMonthPretty(m.plannedPayoutMonth)}</span></span>` : '';
-        const payoutBadge = m.payout && m.payout.received
-            ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">🎉 ${escapeHtml(t('paidOutBadge'))} (${formatMonthPretty(m.payout.month)})</span>` : '';
-
-        return `
-            <article data-open-member="${m.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-teal-400 active:scale-[0.99] transition cursor-pointer space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                    <div class="min-w-0">
-                        <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</h3>
-                        ${m.phone ? `<p class="text-xs text-slate-500 font-semibold num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}
-                    </div>
-                    <div class="text-end shrink-0">
-                        <div class="text-[10px] font-bold text-slate-500">${escapeHtml(t('kulJama'))}</div>
-                        <div class="text-base font-extrabold text-teal-700 num-ltr">${formatRs(totalPaid)}</div>
-                    </div>
-                </div>
-                <div class="flex items-center flex-wrap gap-1.5">${statusBadge}${plannedBadge}${payoutBadge}</div>
-            </article>
-        `;
+        const paidMonth = getMemberPaidInMonth(m, selectedMonth), totalPaid = getMemberPaidTotal(m);
+        const statusBadge = paidMonth > 0 ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓ ${escapeHtml(t('jamaBadge'))} (${formatRs(paidMonth)})</span>` : `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">⏳ ${escapeHtml(t('baqiBadge'))}</span>`;
+        const plannedBadge = m.plannedPayoutMonth ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200">📅 ${escapeHtml(t('bariPrefix'))}: <span class="num-ltr">${formatMonthPretty(m.plannedPayoutMonth)}</span></span>` : '';
+        const payoutBadge = m.payout && m.payout.received ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">🎉 ${escapeHtml(t('paidOutBadge'))} (${formatMonthPretty(m.payout.month)})</span>` : '';
+        return `<article data-open-member="${m.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 hover:border-teal-400 active:scale-[0.99] transition cursor-pointer space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0"><h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</h3>${m.phone ? `<p class="text-xs text-slate-500 font-semibold num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}</div>
+                <div class="text-end shrink-0"><div class="text-[10px] font-bold text-slate-500">${escapeHtml(t('kulJama'))}</div><div class="text-base font-extrabold text-teal-700 num-ltr">${formatRs(totalPaid)}</div></div>
+            </div>
+            <div class="flex items-center flex-wrap gap-1.5">${statusBadge}${plannedBadge}${payoutBadge}</div>
+        </article>`;
     }).join('');
-    wrap.querySelectorAll('[data-open-member]').forEach((el) => {
-        el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member')));
-    });
+    wrap.querySelectorAll('[data-open-member]').forEach((el) => el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member'))));
 }
 
 function renderTabPayouts(wrap, members) {
-    const list = members.filter((m) => m.payout && m.payout.received)
-        .sort((a, b) => (b.payout.month || '').localeCompare(a.payout.month || ''));
-    if (list.length === 0) {
-        wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noPayouts'))}</div>`;
-        return;
-    }
-    wrap.innerHTML = list.map((m) => `
-        <article data-open-member="${m.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200 hover:border-sky-400 cursor-pointer flex items-start justify-between gap-3">
-            <div class="min-w-0 space-y-1">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                    <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(m.name)}</h3>
-                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 num-ltr">${formatMonthPretty(m.payout.month)}</span>
-                </div>
-                ${m.payout.note ? `<p class="text-xs text-slate-600 font-medium">${escapeHtml(m.payout.note)}</p>` : ''}
-                ${m.phone ? `<p class="text-[11px] text-slate-500 num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}
-            </div>
-            <div class="text-end shrink-0">
-                <div class="text-[10px] font-bold text-sky-700">${escapeHtml(t('diGayi'))}</div>
-                <div class="text-base font-extrabold text-sky-900 num-ltr">${formatRs(m.payout.amount)}</div>
-            </div>
-        </article>
-    `).join('');
-    wrap.querySelectorAll('[data-open-member]').forEach((el) => {
-        el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member')));
-    });
+    const list = members.filter((m) => m.payout && m.payout.received).sort((a, b) => (b.payout.month || '').localeCompare(a.payout.month || ''));
+    if (!list.length) { wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noPayouts'))}</div>`; return; }
+    wrap.innerHTML = list.map((m) => `<article data-open-member="${m.id}" class="bg-white rounded-2xl p-4 shadow-sm border border-sky-200 hover:border-sky-400 cursor-pointer flex items-start justify-between gap-3">
+        <div class="min-w-0 space-y-1"><div class="flex items-center gap-1.5 flex-wrap"><h3 class="text-base font-extrabold text-slate-900">${escapeHtml(m.name)}</h3><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 num-ltr">${formatMonthPretty(m.payout.month)}</span></div>${m.payout.note ? `<p class="text-xs text-slate-600 font-medium">${escapeHtml(m.payout.note)}</p>` : ''}${m.phone ? `<p class="text-[11px] text-slate-500 num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}</div>
+        <div class="text-end shrink-0"><div class="text-[10px] font-bold text-sky-700">${escapeHtml(t('diGayi'))}</div><div class="text-base font-extrabold text-sky-900 num-ltr">${formatRs(m.payout.amount)}</div></div>
+    </article>`).join('');
+    wrap.querySelectorAll('[data-open-member]').forEach((el) => el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member'))));
 }
 
 function renderTabSchedule(wrap, k, members) {
-    const scheduled = members.filter((m) => !!m.plannedPayoutMonth)
-        .sort((a, b) => a.plannedPayoutMonth.localeCompare(b.plannedPayoutMonth));
-    if (scheduled.length === 0) {
-        wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noScheduled'))}</div>`;
-        return;
-    }
+    const scheduled = members.filter((m) => !!m.plannedPayoutMonth).sort((a, b) => a.plannedPayoutMonth.localeCompare(b.plannedPayoutMonth));
+    if (!scheduled.length) { wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noScheduled'))}</div>`; return; }
     wrap.innerHTML = scheduled.map((m) => {
         const done = !!(m.payout && m.payout.received);
-        return `
-            <article class="bg-white rounded-2xl p-4 shadow-sm border ${done ? 'border-emerald-200' : 'border-amber-200'} flex items-center justify-between gap-3">
-                <div data-open-member="${m.id}" class="min-w-0 cursor-pointer flex-1">
-                    <div class="text-[11px] font-extrabold text-amber-700 num-ltr">📅 ${formatMonthPretty(m.plannedPayoutMonth)}</div>
-                    <h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</h3>
-                    ${m.phone ? `<p class="text-[11px] text-slate-500 num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}
-                </div>
-                <div class="shrink-0">
-                    ${done
-                        ? `<span class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200">✓ ${escapeHtml(t('paidOutBadge'))}</span>`
-                        : `<button data-quick-payout="${m.id}" class="min-h-[40px] bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer">${escapeHtml(t('markPaidOut'))}</button>`}
-                </div>
-            </article>
-        `;
+        return `<article class="bg-white rounded-2xl p-4 shadow-sm border ${done ? 'border-emerald-200' : 'border-amber-200'} flex items-center justify-between gap-3">
+            <div data-open-member="${m.id}" class="min-w-0 cursor-pointer flex-1"><div class="text-[11px] font-extrabold text-amber-700 num-ltr">📅 ${formatMonthPretty(m.plannedPayoutMonth)}</div><h3 class="text-base font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</h3>${m.phone ? `<p class="text-[11px] text-slate-500 num-ltr">📞 ${escapeHtml(m.phone)}</p>` : ''}</div>
+            <div class="shrink-0">${done ? `<span class="text-[11px] font-extrabold px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200">✓ ${escapeHtml(t('paidOutBadge'))}</span>` : `<button data-quick-payout="${m.id}" class="min-h-[40px] bg-teal-700 hover:bg-teal-800 active:scale-95 text-white text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer">${escapeHtml(t('markPaidOut'))}</button>`}</div>
+        </article>`;
     }).join('');
-    wrap.querySelectorAll('[data-open-member]').forEach((el) => {
-        el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member')));
-    });
-    wrap.querySelectorAll('[data-quick-payout]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            const m = k.members.find((x) => x.id === btn.getAttribute('data-quick-payout'));
-            if (!m) return;
-            const defaultPool = (k.monthlyAmount || 0) * k.members.length;
-            m.payout = { received: true, month: m.plannedPayoutMonth || selectedMonth, amount: defaultPool > 0 ? defaultPool : getMemberPaidTotal(m), note: '' };
-            await persistKametis();
-            showToast(t('toastSaved'));
-            renderDetail(k);
-        });
-    });
+    wrap.querySelectorAll('[data-open-member]').forEach((el) => el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member'))));
+    wrap.querySelectorAll('[data-quick-payout]').forEach((btn) => btn.addEventListener('click', async () => {
+        const m = k.members.find((x) => x.id === btn.getAttribute('data-quick-payout'));
+        if (!m) return;
+        const pool = (k.monthlyAmount || 0) * k.members.length;
+        m.payout = { received: true, month: m.plannedPayoutMonth || selectedMonth, amount: pool > 0 ? pool : getMemberPaidTotal(m), note: '' };
+        await persistKametis(); showToast(t('toastSaved')); renderDetail(k);
+    }));
 }
 
 function renderTabLedger(wrap, members) {
-    if (members.length === 0) {
-        wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noMembers'))}</div>`;
-        return;
-    }
-    let grandIn = 0;
-    let grandOut = 0;
+    if (!members.length) { wrap.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center border border-slate-200 text-slate-500 text-sm font-semibold">${escapeHtml(t('noMembers'))}</div>`; return; }
+    let grandIn = 0, grandOut = 0;
     const rowsHtml = members.map((m) => {
-        const paidIn = getMemberPaidTotal(m);
-        const paidOut = getMemberPayoutAmount(m);
-        const net = paidIn - paidOut;
-        grandIn += paidIn;
-        grandOut += paidOut;
+        const paidIn = getMemberPaidTotal(m), paidOut = getMemberPayoutAmount(m), net = paidIn - paidOut;
+        grandIn += paidIn; grandOut += paidOut;
         const netColor = net > 0 ? 'text-emerald-700' : (net < 0 ? 'text-rose-700' : 'text-slate-600');
-        return `
-            <div data-open-member="${m.id}" class="grid grid-cols-12 gap-1 px-3 py-3 border-b border-slate-100 hover:bg-teal-50/40 cursor-pointer items-center text-xs">
-                <div class="col-span-4 font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</div>
-                <div class="col-span-3 text-end font-bold text-emerald-700 num-ltr">${paidIn.toLocaleString('en-PK')}</div>
-                <div class="col-span-2 text-end font-bold text-sky-700 num-ltr">${paidOut.toLocaleString('en-PK')}</div>
-                <div class="col-span-3 text-end font-extrabold ${netColor} num-ltr">${net.toLocaleString('en-PK')}</div>
-            </div>
-        `;
+        return `<div data-open-member="${m.id}" class="grid grid-cols-12 gap-1 px-3 py-3 border-b border-slate-100 hover:bg-teal-50/40 cursor-pointer items-center text-xs">
+            <div class="col-span-4 font-extrabold text-slate-900 truncate">${escapeHtml(m.name)}</div>
+            <div class="col-span-3 text-end font-bold text-emerald-700 num-ltr">${paidIn.toLocaleString('en-PK')}</div>
+            <div class="col-span-2 text-end font-bold text-sky-700 num-ltr">${paidOut.toLocaleString('en-PK')}</div>
+            <div class="col-span-3 text-end font-extrabold ${netColor} num-ltr">${net.toLocaleString('en-PK')}</div>
+        </div>`;
     }).join('');
-
-    wrap.innerHTML = `
-        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="grid grid-cols-12 gap-1 px-3 py-2.5 bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
-                <div class="col-span-4">${escapeHtml(t('membersWord'))}</div>
-                <div class="col-span-3 text-end">${escapeHtml(t('totalPaidIn'))}</div>
-                <div class="col-span-2 text-end">${escapeHtml(t('totalPaidOut'))}</div>
-                <div class="col-span-3 text-end">${escapeHtml(t('netBalance'))}</div>
-            </div>
-            <div>${rowsHtml}</div>
-            <div class="grid grid-cols-12 gap-1 px-3 py-3 bg-teal-50 border-t-2 border-teal-200 text-xs font-extrabold">
-                <div class="col-span-4 text-teal-900">${escapeHtml(t('grandTotal'))}</div>
-                <div class="col-span-3 text-end text-emerald-800 num-ltr">${grandIn.toLocaleString('en-PK')}</div>
-                <div class="col-span-2 text-end text-sky-800 num-ltr">${grandOut.toLocaleString('en-PK')}</div>
-                <div class="col-span-3 text-end text-teal-900 num-ltr">${(grandIn - grandOut).toLocaleString('en-PK')}</div>
-            </div>
+    wrap.innerHTML = `<div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="grid grid-cols-12 gap-1 px-3 py-2.5 bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase text-slate-600">
+            <div class="col-span-4">${escapeHtml(t('membersWord'))}</div><div class="col-span-3 text-end">${escapeHtml(t('totalPaidIn'))}</div>
+            <div class="col-span-2 text-end">${escapeHtml(t('totalPaidOut'))}</div><div class="col-span-3 text-end">${escapeHtml(t('netBalance'))}</div>
         </div>
-    `;
-    wrap.querySelectorAll('[data-open-member]').forEach((el) => {
-        el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member')));
-    });
+        <div>${rowsHtml}</div>
+        <div class="grid grid-cols-12 gap-1 px-3 py-3 bg-teal-50 border-t-2 border-teal-200 text-xs font-extrabold">
+            <div class="col-span-4 text-teal-900">${escapeHtml(t('grandTotal'))}</div>
+            <div class="col-span-3 text-end text-emerald-800 num-ltr">${grandIn.toLocaleString('en-PK')}</div>
+            <div class="col-span-2 text-end text-sky-800 num-ltr">${grandOut.toLocaleString('en-PK')}</div>
+            <div class="col-span-3 text-end text-teal-900 num-ltr">${(grandIn - grandOut).toLocaleString('en-PK')}</div>
+        </div>
+    </div>`;
+    wrap.querySelectorAll('[data-open-member]').forEach((el) => el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member'))));
 }
 
-// --- Navigation & Controls ---
-document.getElementById('btnBack').addEventListener('click', () => {
-    activeKametiId = null;
-    renderScreen();
-});
-document.getElementById('btnPrevMonth').addEventListener('click', () => {
-    selectedMonth = shiftMonth(selectedMonth, -1);
-    const k = getActiveKameti();
-    if (k) renderDetail(k);
-});
-document.getElementById('btnNextMonth').addEventListener('click', () => {
-    selectedMonth = shiftMonth(selectedMonth, 1);
-    const k = getActiveKameti();
-    if (k) renderDetail(k);
-});
-document.getElementById('monthPickerInput').addEventListener('change', (e) => {
-    if (e.target.value) {
-        selectedMonth = e.target.value;
-        const k = getActiveKameti();
-        if (k) renderDetail(k);
-    }
-});
-document.querySelectorAll('.kameti-tab').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        activeTab = btn.getAttribute('data-tab');
-        const k = getActiveKameti();
-        if (k) renderDetail(k);
-    });
-});
-document.getElementById('memberSearchInput').addEventListener('input', (e) => {
-    searchTerm = e.target.value;
-    const k = getActiveKameti();
-    if (k) renderDetail(k);
-});
+document.getElementById('btnBack').addEventListener('click', () => { activeKametiId = null; renderScreen(); });
+document.getElementById('btnPrevMonth').addEventListener('click', () => { selectedMonth = shiftMonth(selectedMonth, -1); const k = getActiveKameti(); if (k) renderDetail(k); });
+document.getElementById('btnNextMonth').addEventListener('click', () => { selectedMonth = shiftMonth(selectedMonth, 1); const k = getActiveKameti(); if (k) renderDetail(k); });
+document.getElementById('monthPickerInput').addEventListener('change', (e) => { if (e.target.value) { selectedMonth = e.target.value; const k = getActiveKameti(); if (k) renderDetail(k); } });
+document.querySelectorAll('.kameti-tab').forEach((btn) => btn.addEventListener('click', () => { activeTab = btn.getAttribute('data-tab'); const k = getActiveKameti(); if (k) renderDetail(k); }));
+document.getElementById('memberSearchInput').addEventListener('input', (e) => { searchTerm = e.target.value; const k = getActiveKameti(); if (k) renderDetail(k); });
 
 document.getElementById('btnShareMonthReport').addEventListener('click', () => {
-    const k = getActiveKameti();
-    if (!k) return;
+    const k = getActiveKameti(); if (!k) return;
     const totalIn = k.members.reduce((s, m) => s + getMemberPaidTotal(m), 0);
     const totalOut = k.members.reduce((s, m) => s + getMemberPayoutAmount(m), 0);
-    const lines = [
-        `*${k.name} — ${formatMonthPretty(selectedMonth)}*`,
-        `Kul Jama: ${formatRs(totalIn)}`,
-        `Di Gayi: ${formatRs(totalOut)}`,
-        `Cash in Hand: ${formatRs(totalIn - totalOut)}`,
-        `--------------------------`
-    ];
+    const lines = [`*${k.name} — ${formatMonthPretty(selectedMonth)}*`, `Kul Jama: ${formatRs(totalIn)}`, `Di Gayi: ${formatRs(totalOut)}`, `Cash in Hand: ${formatRs(totalIn - totalOut)}`, `--------------------------`];
     k.members.forEach((m, i) => {
         const pm = getMemberPaidInMonth(m, selectedMonth);
-        const st = pm > 0 ? `✅ Jama (${formatRs(pm)})` : '⏳ Baqi';
         const out = m.payout && m.payout.received ? ` | 🎉 Nikal Gayi (${formatMonthPretty(m.payout.month)})` : '';
-        lines.push(`${i + 1}. ${m.name} — ${st}${out}`);
+        lines.push(`${i + 1}. ${m.name} — ${pm > 0 ? `✅ Jama (${formatRs(pm)})` : '⏳ Baqi'}${out}`);
     });
     copyToClipboard(lines.join('\n'));
 });
 
-// --- Create Kameti ---
-document.getElementById('btnOpenAddKameti').addEventListener('click', () => {
-    document.getElementById('inputKametiName').value = '';
-    document.getElementById('inputKametiAmount').value = '';
-    document.getElementById('inputKametiMonths').value = '';
-    openModal('addKametiModal');
-});
+document.getElementById('btnOpenAddKameti').addEventListener('click', () => { ['inputKametiName', 'inputKametiAmount', 'inputKametiMonths'].forEach((id) => (document.getElementById(id).value = '')); openModal('addKametiModal'); });
 document.getElementById('addKametiForm').addEventListener('submit', async (e) => {
     e.preventDefault();
     const name = document.getElementById('inputKametiName').value.trim();
-    const monthlyAmount = Math.max(0, Number(document.getElementById('inputKametiAmount').value) || 0);
-    const totalMonths = Math.max(0, Number(document.getElementById('inputKametiMonths').value) || 0);
     if (!name) return;
-
-    kametis.push({ id: 'k_' + Date.now(), name, monthlyAmount, totalMonths, members: [] });
-    closeModal('addKametiModal');
-    renderScreen();
-    await persistKametis();
-    showToast(t('toastSaved'));
+    kametis.push({ id: 'k_' + Date.now(), name, monthlyAmount: Math.max(0, Number(document.getElementById('inputKametiAmount').value) || 0), totalMonths: Math.max(0, Number(document.getElementById('inputKametiMonths').value) || 0), members: [] });
+    closeModal('addKametiModal'); renderScreen(); await persistKametis(); showToast(t('toastSaved'));
 });
 
-// --- Add Member ---
-document.getElementById('fabAddMember').addEventListener('click', () => {
-    document.getElementById('inputMemberName').value = '';
-    document.getElementById('inputMemberPhone').value = '';
-    document.getElementById('inputMemberPlannedMonth').value = '';
-    openModal('addMemberModal');
-});
+document.getElementById('fabAddMember').addEventListener('click', () => { ['inputMemberName', 'inputMemberPhone', 'inputMemberPlannedMonth'].forEach((id) => (document.getElementById(id).value = '')); openModal('addMemberModal'); });
 document.getElementById('addMemberForm').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const k = getActiveKameti();
-    if (!k) return;
-    const name = document.getElementById('inputMemberName').value.trim();
-    const phone = normalizePhone(document.getElementById('inputMemberPhone').value.trim());
-    const plannedPayoutMonth = document.getElementById('inputMemberPlannedMonth').value || '';
-    if (!name) return;
-
-    k.members.push({
-        id: 'm_' + Date.now(),
-        name,
-        phone,
-        plannedPayoutMonth,
-        payments: [],
-        payout: { received: false, month: '', amount: 0, note: '' }
-    });
-    closeModal('addMemberModal');
-    renderDetail(k);
-    await persistKametis();
-    showToast(t('toastSaved'));
+    const k = getActiveKameti(); const name = document.getElementById('inputMemberName').value.trim();
+    if (!k || !name) return;
+    k.members.push({ id: 'm_' + Date.now(), name, phone: normalizePhone(document.getElementById('inputMemberPhone').value.trim()), plannedPayoutMonth: document.getElementById('inputMemberPlannedMonth').value || '', payments: [], payout: { received: false, month: '', amount: 0, note: '' } });
+    closeModal('addMemberModal'); renderDetail(k); await persistKametis(); showToast(t('toastSaved'));
 });
 
-// --- Member Detail / Edit Modal ---
 function openMemberModal(memberId) {
-    const k = getActiveKameti();
-    if (!k) return;
-    const m = k.members.find((x) => x.id === memberId);
-    if (!m) return;
-
+    const k = getActiveKameti(); const m = k && k.members.find((x) => x.id === memberId); if (!m) return;
     editingMemberId = m.id;
     document.getElementById('editMemberNameDisplay').textContent = m.name;
     document.getElementById('editMemberPhoneDisplay').textContent = m.phone || '';
-
     const contactRow = document.getElementById('quickContactRow');
     if (m.phone && m.phone.trim()) {
         contactRow.classList.remove('hidden');
-        const cleaned = normalizePhone(m.phone);
-        const waNum = cleaned.startsWith('0') ? '92' + cleaned.slice(1) : cleaned;
-        const paidThisMonth = getMemberPaidInMonth(m, selectedMonth);
-        const msg = currentLang === 'ur'
-            ? (paidThisMonth > 0
-                ? `السلام علیکم ${m.name}، ${k.name} (${formatMonthPretty(selectedMonth)}) کی آپ کی قسط ${formatRs(paidThisMonth)} جمع ہو گئی ہے۔ شکریہ!`
-                : `السلام علیکم ${m.name}، یاد دہانی: ${k.name} (${formatMonthPretty(selectedMonth)}) کی قسط ابھی باقی ہے۔ براہ مہربانی جمع کروا دیں۔`)
-            : (paidThisMonth > 0
-                ? `Assalam-o-Alaikum ${m.name}, your ${formatRs(paidThisMonth)} payment for ${k.name} (${formatMonthPretty(selectedMonth)}) is received. Thank you!`
-                : `Assalam-o-Alaikum ${m.name}, gentle reminder: your payment for ${k.name} (${formatMonthPretty(selectedMonth)}) is pending.`);
+        const cleaned = normalizePhone(m.phone), waNum = cleaned.startsWith('0') ? '92' + cleaned.slice(1) : cleaned, pm = getMemberPaidInMonth(m, selectedMonth);
+        const msg = currentLang === 'ur' ? (pm > 0 ? `السلام علیکم ${m.name}، ${k.name} (${formatMonthPretty(selectedMonth)}) کی آپ کی قسط ${formatRs(pm)} جمع ہو گئی ہے۔ شکریہ!` : `السلام علیکم ${m.name}، یاد دہانی: ${k.name} (${formatMonthPretty(selectedMonth)}) کی قسط ابھی باقی ہے۔`) : (pm > 0 ? `Assalam-o-Alaikum ${m.name}, your ${formatRs(pm)} payment for ${k.name} (${formatMonthPretty(selectedMonth)}) is received.` : `Assalam-o-Alaikum ${m.name}, reminder: your payment for ${k.name} (${formatMonthPretty(selectedMonth)}) is pending.`);
         document.getElementById('linkCall').href = `tel:${cleaned}`;
         document.getElementById('linkWhatsApp').href = `https://wa.me/${waNum}?text=${encodeURIComponent(msg)}`;
-    } else {
-        contactRow.classList.add('hidden');
-    }
-
+    } else contactRow.classList.add('hidden');
     document.getElementById('inputPayMonth').value = selectedMonth;
     document.getElementById('inputPayDate').value = getTodayDateStr();
     document.getElementById('inputPayAmount').value = k.monthlyAmount > 0 ? k.monthlyAmount : '';
     document.getElementById('btnQuickMonthly').textContent = k.monthlyAmount > 0 ? `+${k.monthlyAmount}` : '+Monthly';
     renderPaymentHistory(k, m);
-
     document.getElementById('inputEditPlannedMonth').value = m.plannedPayoutMonth || '';
-
     const hasPayout = !!(m.payout && m.payout.received);
     document.getElementById('inputPayoutToggle').checked = hasPayout;
     document.getElementById('payoutFieldsWrap').classList.toggle('hidden', !hasPayout);
     document.getElementById('inputPayoutMonth').value = (m.payout && m.payout.month) ? m.payout.month : selectedMonth;
-    const defaultPool = (k.monthlyAmount || 0) * k.members.length;
-    document.getElementById('inputPayoutAmount').value = hasPayout ? m.payout.amount : (defaultPool || '');
+    const pool = (k.monthlyAmount || 0) * k.members.length;
+    document.getElementById('inputPayoutAmount').value = hasPayout ? m.payout.amount : (pool || '');
     document.getElementById('inputPayoutNote').value = (m.payout && m.payout.note) ? m.payout.note : '';
-
     openModal('editMemberModal');
 }
 
 function renderPaymentHistory(k, m) {
     const list = document.getElementById('paymentHistoryList');
     const payments = (m.payments || []).slice().sort((a, b) => (b.date || b.month || '').localeCompare(a.date || a.month || ''));
-    if (payments.length === 0) {
-        list.innerHTML = `<div class="text-xs text-slate-500 font-medium py-1">${escapeHtml(t('noPayments'))}</div>`;
-        return;
-    }
-    list.innerHTML = payments.map((p) => `
-        <div class="bg-white rounded-xl px-3 py-2 border border-teal-100 flex items-center justify-between gap-2 text-xs">
-            <div>
-                <span class="font-extrabold text-teal-800 num-ltr">${formatRs(p.amount)}</span>
-                <span class="text-slate-500 font-semibold ms-1.5 num-ltr">${formatMonthPretty(p.month)}${p.date ? ' • ' + p.date : ''}</span>
-            </div>
-            <button type="button" data-del-pay="${p.id}" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-0.5 rounded bg-rose-50 cursor-pointer">✕</button>
-        </div>
-    `).join('');
-    list.querySelectorAll('[data-del-pay]').forEach((btn) => {
-        btn.addEventListener('click', async () => {
-            m.payments = (m.payments || []).filter((x) => x.id !== btn.getAttribute('data-del-pay'));
-            renderPaymentHistory(k, m);
-            renderDetail(k);
-            await persistKametis();
-            showToast(t('toastDeleted'));
-        });
-    });
+    if (!payments.length) { list.innerHTML = `<div class="text-xs text-slate-500 font-medium py-1">${escapeHtml(t('noPayments'))}</div>`; return; }
+    list.innerHTML = payments.map((p) => `<div class="bg-white rounded-xl px-3 py-2 border border-teal-100 flex items-center justify-between gap-2 text-xs">
+        <div><span class="font-extrabold text-teal-800 num-ltr">${formatRs(p.amount)}</span><span class="text-slate-500 font-semibold ms-1.5 num-ltr">${formatMonthPretty(p.month)}${p.date ? ' • ' + p.date : ''}</span></div>
+        <button type="button" data-del-pay="${p.id}" class="text-rose-600 hover:text-rose-800 font-bold px-2 py-0.5 rounded bg-rose-50 cursor-pointer">✕</button>
+    </div>`).join('');
+    list.querySelectorAll('[data-del-pay]').forEach((btn) => btn.addEventListener('click', async () => {
+        m.payments = (m.payments || []).filter((x) => x.id !== btn.getAttribute('data-del-pay'));
+        renderPaymentHistory(k, m); renderDetail(k); await persistKametis(); showToast(t('toastDeleted'));
+    }));
 }
 
-document.querySelectorAll('.quick-add-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-        const inp = document.getElementById('inputPayAmount');
-        inp.value = Math.max(0, (Number(inp.value) || 0) + (Number(btn.getAttribute('data-quick-add')) || 0));
-    });
-});
+document.querySelectorAll('.quick-add-btn').forEach((btn) => btn.addEventListener('click', () => {
+    const inp = document.getElementById('inputPayAmount');
+    inp.value = Math.max(0, (Number(inp.value) || 0) + (Number(btn.getAttribute('data-quick-add')) || 0));
+}));
 document.getElementById('btnQuickMonthly').addEventListener('click', () => {
-    const k = getActiveKameti();
-    if (!k) return;
+    const k = getActiveKameti(); if (!k) return;
     const inp = document.getElementById('inputPayAmount');
     inp.value = Math.max(0, (Number(inp.value) || 0) + (k.monthlyAmount > 0 ? k.monthlyAmount : 1000));
 });
 document.getElementById('btnAddPayment').addEventListener('click', async () => {
-    const k = getActiveKameti();
-    const m = k && k.members.find((x) => x.id === editingMemberId);
-    if (!m) return;
+    const k = getActiveKameti(); const m = k && k.members.find((x) => x.id === editingMemberId);
     const amount = Number(document.getElementById('inputPayAmount').value) || 0;
-    if (amount <= 0) return;
+    if (!m || amount <= 0) return;
     if (!Array.isArray(m.payments)) m.payments = [];
-    m.payments.push({
-        id: 'p_' + Date.now(),
-        month: document.getElementById('inputPayMonth').value || selectedMonth,
-        date: document.getElementById('inputPayDate').value || getTodayDateStr(),
-        amount
-    });
-    renderPaymentHistory(k, m);
-    renderDetail(k);
-    await persistKametis();
-    showToast(t('toastSaved'));
+    m.payments.push({ id: 'p_' + Date.now(), month: document.getElementById('inputPayMonth').value || selectedMonth, date: document.getElementById('inputPayDate').value || getTodayDateStr(), amount });
+    renderPaymentHistory(k, m); renderDetail(k); await persistKametis(); showToast(t('toastSaved'));
 });
 document.getElementById('btnSavePlannedMonth').addEventListener('click', async () => {
-    const k = getActiveKameti();
-    const m = k && k.members.find((x) => x.id === editingMemberId);
-    if (!m) return;
+    const k = getActiveKameti(); const m = k && k.members.find((x) => x.id === editingMemberId); if (!m) return;
     m.plannedPayoutMonth = document.getElementById('inputEditPlannedMonth').value || '';
-    renderDetail(k);
-    await persistKametis();
-    showToast(t('toastSaved'));
+    renderDetail(k); await persistKametis(); showToast(t('toastSaved'));
 });
 document.getElementById('inputPayoutToggle').addEventListener('change', async (e) => {
     const checked = e.target.checked;
     document.getElementById('payoutFieldsWrap').classList.toggle('hidden', !checked);
     if (!checked) {
-        const k = getActiveKameti();
-        const m = k && k.members.find((x) => x.id === editingMemberId);
-        if (m) {
-            m.payout = { received: false, month: '', amount: 0, note: '' };
-            renderDetail(k);
-            await persistKametis();
-            showToast(t('toastSaved'));
-        }
+        const k = getActiveKameti(); const m = k && k.members.find((x) => x.id === editingMemberId);
+        if (m) { m.payout = { received: false, month: '', amount: 0, note: '' }; renderDetail(k); await persistKametis(); showToast(t('toastSaved')); }
     }
 });
 document.getElementById('btnSavePayout').addEventListener('click', async () => {
-    const k = getActiveKameti();
-    const m = k && k.members.find((x) => x.id === editingMemberId);
-    if (!m) return;
-    if (document.getElementById('inputPayoutToggle').checked) {
-        m.payout = {
-            received: true,
-            month: document.getElementById('inputPayoutMonth').value || selectedMonth,
-            amount: Math.max(0, Number(document.getElementById('inputPayoutAmount').value) || 0),
-            note: document.getElementById('inputPayoutNote').value.trim()
-        };
-    } else {
-        m.payout = { received: false, month: '', amount: 0, note: '' };
-    }
-    renderDetail(k);
-    await persistKametis();
-    showToast(t('toastSaved'));
+    const k = getActiveKameti(); const m = k && k.members.find((x) => x.id === editingMemberId); if (!m) return;
+    m.payout = document.getElementById('inputPayoutToggle').checked ? { received: true, month: document.getElementById('inputPayoutMonth').value || selectedMonth, amount: Math.max(0, Number(document.getElementById('inputPayoutAmount').value) || 0), note: document.getElementById('inputPayoutNote').value.trim() } : { received: false, month: '', amount: 0, note: '' };
+    renderDetail(k); await persistKametis(); showToast(t('toastSaved'));
 });
 document.getElementById('btnDeleteMember').addEventListener('click', () => {
-    const k = getActiveKameti();
-    if (!k || !editingMemberId) return;
+    const k = getActiveKameti(); if (!k || !editingMemberId) return;
     askConfirm(t('confirmDeleteMember'), async () => {
-        k.members = k.members.filter((x) => x.id !== editingMemberId);
-        editingMemberId = null;
-        closeModal('editMemberModal');
-        renderDetail(k);
-        await persistKametis();
-        showToast(t('toastDeleted'));
+        k.members = k.members.filter((x) => x.id !== editingMemberId); editingMemberId = null;
+        closeModal('editMemberModal'); renderDetail(k); await persistKametis(); showToast(t('toastDeleted'));
     });
 });
 
-// --- Hidden Admin Panel (Tap Header Title 5 Times) ---
-let tapCount = 0;
-let tapTimer = null;
+let tapCount = 0, tapTimer = null;
 document.getElementById('adminTapZone').addEventListener('click', () => {
-    tapCount++;
-    clearTimeout(tapTimer);
-    tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
-    if (tapCount >= 5) {
-        tapCount = 0;
-        document.getElementById('adminPinInput').value = '';
-        document.getElementById('adminPinError').classList.add('hidden');
-        openModal('adminPinModal');
-    }
+    tapCount++; clearTimeout(tapTimer); tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+    if (tapCount >= 5) { tapCount = 0; document.getElementById('adminPinInput').value = ''; document.getElementById('adminPinError').classList.add('hidden'); openModal('adminPinModal'); }
 });
-
 document.getElementById('btnUnlockAdmin').addEventListener('click', async () => {
-    const pin = document.getElementById('adminPinInput').value;
-    if (pin !== ADMIN_PIN) {
-        document.getElementById('adminPinError').classList.remove('hidden');
-        return;
-    }
-    closeModal('adminPinModal');
-    isAdminView = true;
-    renderScreen();
-    await loadAdminUsers();
+    if (document.getElementById('adminPinInput').value !== ADMIN_PIN) { document.getElementById('adminPinError').classList.remove('hidden'); return; }
+    closeModal('adminPinModal'); isAdminView = true; renderScreen(); await loadAdminUsers();
 });
-
-document.getElementById('btnAdminBack').addEventListener('click', () => {
-    isAdminView = false;
-    renderScreen();
-});
+document.getElementById('btnAdminBack').addEventListener('click', () => { isAdminView = false; renderScreen(); });
 
 async function loadAdminUsers() {
     const listEl = document.getElementById('adminUsersList');
     listEl.innerHTML = `<div class="text-center py-8 text-xs font-bold text-slate-500">Loading users...</div>`;
     try {
         const snap = await getDocs(collection(db, 'users'));
-        adminUsersCache = [];
-        snap.forEach((docSnap) => adminUsersCache.push(docSnap.data()));
+        adminUsersCache = []; snap.forEach((docSnap) => adminUsersCache.push(docSnap.data()));
         adminUsersCache.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
         renderAdminUsers();
-    } catch (err) {
+    } catch (_) {
         listEl.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-xs font-bold text-rose-700">Failed to load users. Check Firestore read rules.</div>`;
     }
 }
 
 function renderAdminUsers() {
     const q = (document.getElementById('adminSearchInput').value || '').trim().toLowerCase();
-    const filtered = adminUsersCache.filter((u) => {
-        if (!q) return true;
-        return (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q);
-    });
-
-    const totalKametis = adminUsersCache.reduce((s, u) => s + (Number(u.kametiCount) || 0), 0);
-    const totalMembers = adminUsersCache.reduce((s, u) => s + (Number(u.memberCount) || 0), 0);
+    const filtered = adminUsersCache.filter((u) => !q || (u.name || '').toLowerCase().includes(q) || (u.phone || '').includes(q));
     document.getElementById('adminTotalUsers').textContent = adminUsersCache.length;
-    document.getElementById('adminTotalKametis').textContent = totalKametis;
-    document.getElementById('adminTotalMembers').textContent = totalMembers;
-
+    document.getElementById('adminTotalKametis').textContent = adminUsersCache.reduce((s, u) => s + (Number(u.kametiCount) || 0), 0);
+    document.getElementById('adminTotalMembers').textContent = adminUsersCache.reduce((s, u) => s + (Number(u.memberCount) || 0), 0);
     const listEl = document.getElementById('adminUsersList');
-    if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-500 border border-slate-200">No users found.</div>`;
-        return;
-    }
-
+    if (!filtered.length) { listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs font-bold text-slate-500 border border-slate-200">No users found.</div>`; return; }
     listEl.innerHTML = filtered.map((u) => {
-        const phone = u.phone || '';
-        const waNum = phone.startsWith('0') ? '92' + phone.slice(1) : phone;
-        const joined = u.createdAt ? u.createdAt.split('T')[0] : '-';
-        return `
-            <article class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2">
-                <div class="flex items-start justify-between gap-2">
-                    <div>
-                        <h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(u.name || 'Unnamed')}</h4>
-                        <p class="text-xs font-bold text-teal-700 num-ltr">📞 ${escapeHtml(phone)}</p>
-                    </div>
-                    <span class="text-[10px] font-bold text-slate-500 num-ltr">${joined}</span>
+        const phone = u.phone || '', waNum = phone.startsWith('0') ? '92' + phone.slice(1) : phone, joined = u.createdAt ? u.createdAt.split('T')[0] : '-';
+        return `<article class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 space-y-2">
+            <div class="flex items-start justify-between gap-2"><div><h4 class="text-sm font-extrabold text-slate-900">${escapeHtml(u.name || 'Unnamed')}</h4><p class="text-xs font-bold text-teal-700 num-ltr">📞 ${escapeHtml(phone)}</p></div><span class="text-[10px] font-bold text-slate-500 num-ltr">${joined}</span></div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <div class="text-[11px] font-bold text-slate-600 num-ltr">${u.kametiCount || 0} Kametis • ${u.memberCount || 0} Members</div>
+                <div class="flex items-center gap-1.5">
+                    <button data-copy-phone="${escapeHtml(phone)}" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer">Copy</button>
+                    <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg">WhatsApp</a>
                 </div>
-                <div class="flex items-center justify-between pt-2 border-t border-slate-100">
-                    <div class="text-[11px] font-bold text-slate-600 num-ltr">
-                        ${u.kametiCount || 0} Kametis • ${u.memberCount || 0} Members
-                    </div>
-                    <div class="flex items-center gap-1.5">
-                        <button data-copy-phone="${escapeHtml(phone)}" class="text-[10px] font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-lg cursor-pointer">Copy</button>
-                        <a href="https://wa.me/${waNum}" target="_blank" rel="noopener" class="text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-1.5 rounded-lg">WhatsApp</a>
-                    </div>
-                </div>
-            </article>
-        `;
+            </div>
+        </article>`;
     }).join('');
-
-    listEl.querySelectorAll('[data-copy-phone]').forEach((btn) => {
-        btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-copy-phone')));
-    });
+    listEl.querySelectorAll('[data-copy-phone]').forEach((btn) => btn.addEventListener('click', () => copyToClipboard(btn.getAttribute('data-copy-phone'))));
 }
-
 document.getElementById('adminSearchInput').addEventListener('input', renderAdminUsers);
 
-// --- Initial Language Boot ---
 applyLanguage();
 </script>
 </body>
