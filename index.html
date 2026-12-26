@@ -222,7 +222,7 @@
         <input id="importFileInput" type="file" accept=".json,application/json" class="hidden" />
     </div>
 
-    <div class="p-3 border-t border-slate-100 text-center text-[10px] font-bold text-slate-400">
+    <div id="drawerFooter" class="p-3 border-t border-slate-100 text-center text-[10px] font-bold text-slate-400">
         100% Offline • Saved on Phone
     </div>
 </aside>
@@ -232,17 +232,15 @@
     <div id="toastText" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">Saved!</div>
 </div>
 
-<!-- MODAL: Install Guide (when browser blocks auto-prompt) -->
+<!-- MODAL: Install Guide -->
 <div id="installGuideModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4">
     <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4">
         <div class="flex items-center justify-between">
             <h3 id="installModalTitle" class="text-lg font-extrabold text-slate-900">Install App</h3>
             <button data-close="installGuideModal" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
         </div>
-        <p id="installModalDesc" class="text-sm text-slate-700 leading-relaxed">
-            Agar direct install prompt na aaye to Chrome ke upar <strong>⋮ (3 dots)</strong> par tap karein aur <strong>Install app</strong> ya <strong>Add to Home screen / Create shortcut</strong> chunein.
-        </p>
-        <button data-close="installGuideModal" class="w-full min-h-[46px] emerald-btn font-extrabold text-sm rounded-xl cursor-pointer">OK</button>
+        <p id="installModalDesc" class="text-sm text-slate-700 leading-relaxed"></p>
+        <button id="btnInstallModalOk" data-close="installGuideModal" class="w-full min-h-[46px] emerald-btn font-extrabold text-sm rounded-xl cursor-pointer">OK</button>
     </div>
 </div>
 
@@ -401,6 +399,102 @@ if ("serviceWorker" in navigator) {
 let deferredPrompt = null;
 const installBtn = document.getElementById("installBtn");
 
+const STORE_KEY = 'kameti_offline_db_v2';
+const LANG_KEY = 'kameti_lang_pref';
+
+let currentLang = localStorage.getItem(LANG_KEY) === 'ur' ? 'ur' : 'en';
+
+function getCurrentMonthStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+}
+function getTodayDateStr() { return new Date().toISOString().split('T')[0]; }
+function formatMonthPretty(ym) {
+    if (!ym) return '';
+    const p = ym.split('-').map(Number);
+    if (p.length !== 2 || isNaN(p[0]) || isNaN(p[1])) return ym;
+    const locale = currentLang === 'ur' ? 'ur-PK' : 'en-US';
+    return new Date(p[0], p[1] - 1, 1).toLocaleDateString(locale, { month: 'short', year: 'numeric' });
+}
+function formatRs(num) { return 'Rs. ' + Number(num || 0).toLocaleString('en-PK'); }
+function normalizePhone(raw) { return String(raw || '').replace(/\D/g, ''); }
+function escapeHtml(str) {
+    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const I18N = {
+    en: {
+        appTitle: 'Kameti Hisab', appSubtitle: 'Offline Ledger', archiveSubtitle: 'Offline Archive',
+        langSwitch: 'اردو', backArrow: '←', installBtn: 'Install', getAppBtn: 'Get App',
+        installModalTitle: 'Install App',
+        installModalDesc: 'If the direct install prompt does not appear, tap ⋮ (3 dots) in Chrome and select Install app or Add to Home screen / Create shortcut.',
+        modalOk: 'OK',
+        yourKametis: 'Your Kametis', newKameti: 'New Kameti', noKametis: 'No kametis yet. Tap "+ New Kameti" to start.',
+        monthlyLabel: 'Monthly', membersWord: 'Members', currentMonth: 'Current Month', report: 'Report',
+        monthCollected: 'This Month Jama', pendingMembers: 'Baqi Members', kulJama: 'Kul Jama', diGayi: 'Di Gayi', cashInHand: 'Cash in Hand',
+        searchPlaceholder: 'Search member name or phone...', showAll: 'Show All', addMember: 'Add Member',
+        jamaBadge: 'Jama', baqiBadge: 'Baqi', paidOutBadge: 'Nikal Gayi', doneBadge: '✓ Done',
+        noMembers: 'No members found.', noPayouts: 'No payouts recorded yet.', noScheduled: 'No Bari dates set yet.',
+        noHistory: 'No archived months yet.', noPayments: 'No payments yet.',
+        historyPaidLabel: 'Paid', historyPendingLabel: 'Baqi', markPaidOut: 'Mark Paid Out',
+        totalPaidIn: 'Paid In', totalPaidOut: 'Paid Out', netBalance: 'Balance', grandTotal: 'Grand Total',
+        drawerTitle: 'Menu', drawerSectionLists: 'Lists & Views', drawerSectionBackup: 'Data & Backup',
+        drawerFooter: '100% Offline • Saved on Phone',
+        menuAll: 'All Members', menuPaid: 'Paid This Month (Aagayi)', menuPending: 'Pending This Month (Baqi)',
+        menuPayouts: 'Nikal Gayi (Payouts)', menuSchedule: 'Bari Schedule', menuLedger: 'Full Ledger', menuHistory: 'Monthly History',
+        menuNewMonth: 'Close Month & Reset', menuExport: 'Download Backup (JSON)', menuImport: 'Upload Backup (JSON)',
+        modalAddKametiTitle: 'New Kameti', lblNewKametiName: 'Kameti Name *', phKametiName: 'e.g. Ghar Wali Kameti',
+        lblNewKametiAmount: 'Monthly Amount', lblNewKametiMonths: 'Total Months', btnSubmitKameti: 'Save Kameti',
+        modalAddMemberTitle: 'Add Member', lblNewMemberName: 'Member Name *', phMemberName: 'e.g. Ammi Jan',
+        lblNewMemberPhone: 'Phone Number', lblNewMemberPlannedMonth: 'Planned Payout Month / Bari (Optional)', btnSubmitMember: 'Add Member',
+        lblCall: 'Call', lblWhatsApp: 'WhatsApp', lblSectionA: 'A. Record Payment (Jama)',
+        lblPayMonth: 'Month', lblPayDate: 'Date', lblPayAmount: 'Amount (Rs.)', btnAddPayment: '+ Save Payment (Jama)',
+        lblPaymentHistory: 'Payment History', lblSectionB: 'B. Planned Payout Month (Bari)', btnSavePlannedMonth: 'Save',
+        lblSectionC: 'C. Kameti Nikal Gayi', lblPayoutMonth: 'Payout Month', lblPayoutAmount: 'Amount (Rs.)',
+        lblPayoutNote: 'Note', phPayoutNote: 'e.g. Cash handed over', btnSavePayout: 'Save Payout', btnDeleteMember: 'Delete Member',
+        toastSaved: 'Saved ✓', toastDeleted: 'Deleted.', toastCopied: 'Report copied!', toastNewMonth: 'New month started! Previous month saved to History.',
+        toastBackupDone: 'Backup downloaded!', toastImported: 'Backup restored!', confirmDeleteKameti: 'Delete this kameti?',
+        confirmDeleteMember: 'Delete this member?', confirmResetMonth: 'Archive current month to History and reset this month to 0?',
+        confirmCancel: 'Cancel', confirmYes: 'Confirm'
+    },
+    ur: {
+        appTitle: 'کمیٹی حساب', appSubtitle: 'آف لائن رجسٹر', archiveSubtitle: 'محفوظ ریکارڈ',
+        langSwitch: 'English', backArrow: '→', installBtn: 'انسٹال', getAppBtn: 'ایپ لیں',
+        installModalTitle: 'ایپ انسٹال کریں',
+        installModalDesc: 'اگر ڈائریکٹ انسٹال آپشن نہ آئے تو کروم میں اوپر ⋮ (تین ڈاٹس) دبائیں اور Install app یا Add to Home screen / Create shortcut چنیں۔',
+        modalOk: 'ٹھیک ہے',
+        yourKametis: 'آپ کی کمیٹیاں', newKameti: 'نئی کمیٹی', noKametis: 'ابھی کوئی کمیٹی نہیں۔ "+ نئی کمیٹی" دبائیں۔',
+        monthlyLabel: 'ماہانہ', membersWord: 'ممبرز', currentMonth: 'موجودہ مہینہ', report: 'رپورٹ',
+        monthCollected: 'اس مہینے جمع', pendingMembers: 'باقی ممبرز', kulJama: 'کل جمع', diGayi: 'دی گئی', cashInHand: 'ہاتھ میں رقم',
+        searchPlaceholder: 'نام یا فون نمبر تلاش کریں...', showAll: 'سب دکھائیں', addMember: 'ممبر شامل کریں',
+        jamaBadge: 'جمع', baqiBadge: 'باقی', paidOutBadge: 'نکل گئی', doneBadge: '✓ مکمل',
+        noMembers: 'کوئی ممبر نہیں ملا۔', noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔', noScheduled: 'ابھی کسی کی باری سیٹ نہیں ہوئی۔',
+        noHistory: 'ابھی کوئی پچھلا مہینہ محفوظ نہیں۔', noPayments: 'ابھی کوئی ادائیگی درج نہیں۔',
+        historyPaidLabel: 'جمع شدہ', historyPendingLabel: 'باقی', markPaidOut: 'کمیٹی دے دیں',
+        totalPaidIn: 'آئے', totalPaidOut: 'گئے', netBalance: 'باقی', grandTotal: 'کل میزان',
+        drawerTitle: 'مینو', drawerSectionLists: 'لسٹس اور ویوز', drawerSectionBackup: 'ڈیٹا اور بیک اپ',
+        drawerFooter: '100% آف لائن • فون میں محفوظ',
+        menuAll: 'سب ممبرز', menuPaid: 'اس مہینے آگئی', menuPending: 'اس مہینے باقی',
+        menuPayouts: 'نکل گئی لسٹ', menuSchedule: 'باری شیڈول', menuLedger: 'پورا حساب کتاب', menuHistory: 'پچھلے مہینوں کی ہسٹری',
+        menuNewMonth: 'مہینہ بند کریں اور زیرو کریں', menuExport: 'بیک اپ ڈاؤن لوڈ (JSON)', menuImport: 'بیک اپ اپ لوڈ (JSON)',
+        modalAddKametiTitle: 'نئی کمیٹی', lblNewKametiName: 'کمیٹی کا نام *', phKametiName: 'مثلاً گھر والی کمیٹی',
+        lblNewKametiAmount: 'ماہانہ رقم', lblNewKametiMonths: 'کل مہینے', btnSubmitKameti: 'کمیٹی محفوظ کریں',
+        modalAddMemberTitle: 'ممبر شامل کریں', lblNewMemberName: 'ممبر کا نام *', phMemberName: 'مثلاً امی جان',
+        lblNewMemberPhone: 'فون نمبر', lblNewMemberPlannedMonth: 'باری کا مہینہ (اختیاری)', btnSubmitMember: 'ممبر شامل کریں',
+        lblCall: 'کال', lblWhatsApp: 'واٹس ایپ', lblSectionA: 'اے۔ رقم جمع کریں',
+        lblPayMonth: 'مہینہ', lblPayDate: 'تاریخ', lblPayAmount: 'رقم (روپے)', btnAddPayment: '+ ادائیگی محفوظ کریں',
+        lblPaymentHistory: 'ادائیگیوں کی ہسٹری', lblSectionB: 'بی۔ باری کا مہینہ', btnSavePlannedMonth: 'محفوظ کریں',
+        lblSectionC: 'سی۔ کمیٹی نکل گئی', lblPayoutMonth: 'نکلنے کا مہینہ', lblPayoutAmount: 'رقم (روپے)',
+        lblPayoutNote: 'نوٹ', phPayoutNote: 'مثلاً کیش دے دیا گیا', btnSavePayout: 'پے آؤٹ محفوظ کریں', btnDeleteMember: 'ممبر حذف کریں',
+        toastSaved: 'محفوظ ہو گیا ✓', toastDeleted: 'حذف ہو گیا۔', toastCopied: 'رپورٹ کاپی ہو گئی!', toastNewMonth: 'نیا مہینہ شروع! پچھلا مہینہ ہسٹری میں محفوظ ہو گیا۔',
+        toastBackupDone: 'بیک اپ ڈاؤن لوڈ ہو گیا!', toastImported: 'بیک اپ بحال ہو گیا!', confirmDeleteKameti: 'کیا آپ یہ کمیٹی حذف کرنا چاہتے ہیں؟',
+        confirmDeleteMember: 'کیا آپ یہ ممبر حذف کرنا چاہتے ہیں؟', confirmResetMonth: 'موجودہ مہینہ ہسٹری میں ڈال کر نیا مہینہ زیرو سے شروع کریں؟',
+        confirmCancel: 'نہیں', confirmYes: 'جی ہاں'
+    }
+};
+
+function t(k) { return I18N[currentLang][k] || I18N.en[k] || k; }
+
 function updateInstallButtonLabel() {
     if (!installBtn) return;
     const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
@@ -409,7 +503,7 @@ function updateInstallButtonLabel() {
         return;
     }
     installBtn.classList.remove("hidden");
-    installBtn.textContent = deferredPrompt ? "Install" : "Get App";
+    installBtn.textContent = deferredPrompt ? t("installBtn") : t("getAppBtn");
 }
 
 window.addEventListener("beforeinstallprompt", (e) => {
@@ -434,71 +528,12 @@ installBtn?.addEventListener("click", async () => {
     openModal("installGuideModal");
 });
 
-const STORE_KEY = 'kameti_offline_db_v2';
-const LANG_KEY = 'kameti_lang_pref';
-
-function getCurrentMonthStr() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-}
-function getTodayDateStr() { return new Date().toISOString().split('T')[0]; }
-function formatMonthPretty(ym) {
-    if (!ym) return '';
-    const p = ym.split('-').map(Number);
-    if (p.length !== 2 || isNaN(p[0]) || isNaN(p[1])) return ym;
-    return new Date(p[0], p[1] - 1, 1).toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-}
-function formatRs(num) { return 'Rs. ' + Number(num || 0).toLocaleString('en-PK'); }
-function normalizePhone(raw) { return String(raw || '').replace(/\D/g, ''); }
-function escapeHtml(str) {
-    return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-const I18N = {
-    en: {
-        appTitle: 'Kameti Hisab', appSubtitle: 'Offline Ledger', langSwitch: 'اردو', backArrow: '←',
-        yourKametis: 'Your Kametis', newKameti: 'New Kameti', noKametis: 'No kametis yet. Tap "+ New Kameti" to start.',
-        monthlyLabel: 'Monthly', membersWord: 'Members', currentMonth: 'Current Month', report: 'Report',
-        monthCollected: 'This Month Jama', pendingMembers: 'Baqi Members', kulJama: 'Kul Jama', diGayi: 'Di Gayi', cashInHand: 'Cash in Hand',
-        searchPlaceholder: 'Search member name or phone...', addMember: 'Add Member', jamaBadge: 'Jama', baqiBadge: 'Baqi',
-        paidOutBadge: 'Nikal Gayi', noMembers: 'No members found.', noPayouts: 'No payouts recorded yet.',
-        noScheduled: 'No Bari dates set yet.', noHistory: 'No archived months yet.', markPaidOut: 'Mark Paid Out',
-        totalPaidIn: 'Paid In', totalPaidOut: 'Paid Out', netBalance: 'Balance', grandTotal: 'Grand Total',
-        drawerTitle: 'Menu', menuAll: 'All Members', menuPaid: 'Paid This Month (Aagayi)', menuPending: 'Pending This Month (Baqi)',
-        menuPayouts: 'Nikal Gayi (Payouts)', menuSchedule: 'Bari Schedule', menuLedger: 'Full Ledger', menuHistory: 'Monthly History',
-        menuNewMonth: 'Close Month & Reset', menuExport: 'Download Backup (JSON)', menuImport: 'Upload Backup (JSON)',
-        toastSaved: 'Saved ✓', toastDeleted: 'Deleted.', toastCopied: 'Report copied!', toastNewMonth: 'New month started! Previous month saved to History.',
-        toastBackupDone: 'Backup downloaded!', toastImported: 'Backup restored!', confirmDeleteKameti: 'Delete this kameti?',
-        confirmDeleteMember: 'Delete this member?', confirmResetMonth: 'Archive current month to History and reset this month to 0?',
-        confirmCancel: 'Cancel', confirmYes: 'Confirm'
-    },
-    ur: {
-        appTitle: 'کمیٹی حساب', appSubtitle: 'آف لائن رجسٹر', langSwitch: 'English', backArrow: '→',
-        yourKametis: 'آپ کی کمیٹیاں', newKameti: 'نئی کمیٹی', noKametis: 'ابھی کوئی کمیٹی نہیں۔ "+ نئی کمیٹی" دبائیں۔',
-        monthlyLabel: 'ماہانہ', membersWord: 'ممبرز', currentMonth: 'موجودہ مہینہ', report: 'رپورٹ',
-        monthCollected: 'اس مہینے جمع', pendingMembers: 'باقی ممبرز', kulJama: 'کل جمع', diGayi: 'دی گئی', cashInHand: 'ہاتھ میں رقم',
-        searchPlaceholder: 'نام یا فون نمبر تلاش کریں...', addMember: 'ممبر شامل کریں', jamaBadge: 'جمع', baqiBadge: 'باقی',
-        paidOutBadge: 'نکل گئی', noMembers: 'کوئی ممبر نہیں ملا۔', noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔',
-        noScheduled: 'ابھی کسی کی باری سیٹ نہیں ہوئی۔', noHistory: 'ابھی کوئی پچھلا مہینہ محفوظ نہیں۔', markPaidOut: 'کمیٹی دے دیں',
-        totalPaidIn: 'آئے', totalPaidOut: 'گئے', netBalance: 'باقی', grandTotal: 'کل میزان',
-        drawerTitle: 'مینو', menuAll: 'سب ممبرز', menuPaid: 'اس مہینے آگئی', menuPending: 'اس مہینے باقی',
-        menuPayouts: 'نکل گئی لسٹ', menuSchedule: 'باری شیڈول', menuLedger: 'پورا حساب کتاب', menuHistory: 'پچھلے مہینوں کی ہسٹری',
-        menuNewMonth: 'مہینہ بند کریں اور زیرو کریں', menuExport: 'بیک اپ ڈاؤن لوڈ (JSON)', menuImport: 'بیک اپ اپ لوڈ (JSON)',
-        toastSaved: 'محفوظ ہو گیا ✓', toastDeleted: 'حذف ہو گیا۔', toastCopied: 'رپورٹ کاپی ہو گئی!', toastNewMonth: 'نیا مہینہ شروع! پچھلا مہینہ ہسٹری میں محفوظ ہو گیا۔',
-        toastBackupDone: 'بیک اپ ڈاؤن لوڈ ہو گیا!', toastImported: 'بیک اپ بحال ہو گیا!', confirmDeleteKameti: 'کیا آپ یہ کمیٹی حذف کرنا چاہتے ہیں؟',
-        confirmDeleteMember: 'کیا آپ یہ ممبر حذف کرنا چاہتے ہیں؟', confirmResetMonth: 'موجودہ مہینہ ہسٹری میں ڈال کر نیا مہینہ زیرو سے شروع کریں؟',
-        confirmCancel: 'نہیں', confirmYes: 'جی ہاں'
-    }
-};
-
-let currentLang = localStorage.getItem(LANG_KEY) === 'ur' ? 'ur' : 'en';
 let db = loadDB();
 let activeKametiId = null;
 let activeView = 'all';
 let searchTerm = '';
 let editingMemberId = null;
 
-function t(k) { return I18N[currentLang][k] || I18N.en[k] || k; }
 function getActiveKameti() { return db.kametis.find((k) => k.id === activeKametiId) || null; }
 
 function loadDB() {
@@ -659,13 +694,28 @@ function applyLanguage() {
         btnLangToggle: 'langSwitch', backArrow: 'backArrow', homeSectionTitle: 'yourKametis', lblAddKametiBtn: 'newKameti',
         lblCurrentMonth: 'currentMonth', lblShareShort: 'report', lblMonthCollected: 'monthCollected',
         lblPendingMembers: 'pendingMembers', lblTotalCollected: 'kulJama', lblTotalPayouts: 'diGayi',
-        lblCashInHand: 'cashInHand', lblFabAddMember: 'addMember', drawerTitle: 'drawerTitle',
+        lblCashInHand: 'cashInHand', btnClearFilter: 'showAll', lblFabAddMember: 'addMember',
+        drawerTitle: 'drawerTitle', lblDrawerSectionLists: 'drawerSectionLists', lblDrawerSectionBackup: 'drawerSectionBackup',
+        drawerFooter: 'drawerFooter',
         lblMenuAll: 'menuAll', lblMenuPaid: 'menuPaid', lblMenuPending: 'menuPending',
         lblMenuPayouts: 'menuPayouts', lblMenuSchedule: 'menuSchedule', lblMenuLedger: 'menuLedger',
-        lblMenuHistory: 'menuHistory', lblMenuNewMonth: 'menuNewMonth', lblMenuExport: 'menuExport', lblMenuImport: 'menuImport'
+        lblMenuHistory: 'menuHistory', lblMenuNewMonth: 'menuNewMonth', lblMenuExport: 'menuExport', lblMenuImport: 'menuImport',
+        installModalTitle: 'installModalTitle', installModalDesc: 'installModalDesc', btnInstallModalOk: 'modalOk',
+        modalAddKametiTitle: 'modalAddKametiTitle', lblNewKametiName: 'lblNewKametiName',
+        lblNewKametiAmount: 'lblNewKametiAmount', lblNewKametiMonths: 'lblNewKametiMonths', btnSubmitKameti: 'btnSubmitKameti',
+        modalAddMemberTitle: 'modalAddMemberTitle', lblNewMemberName: 'lblNewMemberName',
+        lblNewMemberPhone: 'lblNewMemberPhone', lblNewMemberPlannedMonth: 'lblNewMemberPlannedMonth', btnSubmitMember: 'btnSubmitMember',
+        lblCall: 'lblCall', lblWhatsApp: 'lblWhatsApp', lblSectionA: 'lblSectionA',
+        lblPayMonth: 'lblPayMonth', lblPayDate: 'lblPayDate', lblPayAmount: 'lblPayAmount', btnAddPayment: 'btnAddPayment',
+        lblPaymentHistory: 'lblPaymentHistory', lblSectionB: 'lblSectionB', btnSavePlannedMonth: 'btnSavePlannedMonth',
+        lblSectionC: 'lblSectionC', lblPayoutMonth: 'lblPayoutMonth', lblPayoutAmount: 'lblPayoutAmount',
+        lblPayoutNote: 'lblPayoutNote', btnSavePayout: 'btnSavePayout', btnDeleteMember: 'btnDeleteMember'
     };
     Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
     document.getElementById('memberSearchInput').placeholder = t('searchPlaceholder');
+    document.getElementById('inputKametiName').placeholder = t('phKametiName');
+    document.getElementById('inputMemberName').placeholder = t('phMemberName');
+    document.getElementById('inputPayoutNote').placeholder = t('phPayoutNote');
     updateInstallButtonLabel();
     renderScreen();
 }
@@ -689,7 +739,7 @@ function renderScreen() {
         btnBack.classList.remove('hidden');
         fab.classList.add('hidden');
         document.getElementById('headerTitle').textContent = t('menuHistory');
-        document.getElementById('headerSubtitle').textContent = 'Offline Archive';
+        document.getElementById('headerSubtitle').textContent = t('archiveSubtitle');
         document.getElementById('activeFilterBanner').classList.remove('hidden');
         document.getElementById('activeFilterText').textContent = t('menuHistory');
         renderHistoryView(document.getElementById('tabContent'));
@@ -737,8 +787,8 @@ function renderHome() {
                 <button data-del-k="${k.id}" class="text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl cursor-pointer">✕</button>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs font-bold">
-                <span class="text-emerald-700 num-ltr">Jama: ${formatRs(monthJama)}</span>
-                <span class="px-2.5 py-1 rounded-full ${pending === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'} num-ltr">Baqi: ${pending} / ${members.length}</span>
+                <span class="text-emerald-700 num-ltr">${escapeHtml(t('jamaBadge'))}: ${formatRs(monthJama)}</span>
+                <span class="px-2.5 py-1 rounded-full ${pending === 0 ? 'bg-emerald-50 text-emerald-800' : 'bg-amber-50 text-amber-800'} num-ltr">${escapeHtml(t('baqiBadge'))}: ${pending} / ${members.length}</span>
             </div>
         </article>`;
     }).join('');
@@ -836,7 +886,7 @@ function renderSchedule(wrap, k, members) {
         const done = !!(m.payout && m.payout.received);
         return `<article class="bg-white rounded-2xl p-4 shadow-sm border ${done ? 'border-emerald-200' : 'border-amber-200'} flex items-center justify-between">
             <div data-open-member="${m.id}" class="cursor-pointer"><div class="text-[11px] font-extrabold text-amber-700 num-ltr">📅 ${formatMonthPretty(m.plannedPayoutMonth)}</div><h3 class="font-extrabold text-slate-900">${escapeHtml(m.name)}</h3></div>
-            ${done ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800">✓ Done</span>` : `<button data-quick-payout="${m.id}" class="bg-teal-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer">${escapeHtml(t('markPaidOut'))}</button>`}
+            ${done ? `<span class="text-xs font-extrabold px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-800">${escapeHtml(t('doneBadge'))}</span>` : `<button data-quick-payout="${m.id}" class="bg-teal-700 text-white text-xs font-extrabold px-3 py-2 rounded-xl cursor-pointer">${escapeHtml(t('markPaidOut'))}</button>`}
         </article>`;
     }).join('');
     wrap.querySelectorAll('[data-open-member]').forEach((el) => el.addEventListener('click', () => openMemberModal(el.getAttribute('data-open-member'))));
@@ -887,8 +937,8 @@ function renderHistoryView(wrap) {
             ${(h.kametis || []).map((k) => `
                 <div class="text-xs space-y-1 pt-1">
                     <div class="font-extrabold text-slate-800">${escapeHtml(k.name)} — <span class="text-emerald-700 num-ltr">${formatRs(k.collected)}</span></div>
-                    <div class="text-emerald-700">✓ Paid: ${k.paidList.map((x) => escapeHtml(x.name)).join(', ') || '-'}</div>
-                    <div class="text-amber-700">⏳ Baqi: ${k.pendingList.map((x) => escapeHtml(x.name)).join(', ') || '-'}</div>
+                    <div class="text-emerald-700">✓ ${escapeHtml(t('historyPaidLabel'))}: ${k.paidList.map((x) => escapeHtml(x.name)).join(', ') || '-'}</div>
+                    <div class="text-amber-700">⏳ ${escapeHtml(t('historyPendingLabel'))}: ${k.pendingList.map((x) => escapeHtml(x.name)).join(', ') || '-'}</div>
                 </div>
             `).join('')}
         </div>
@@ -904,7 +954,7 @@ document.getElementById('btnShareMonthReport').addEventListener('click', () => {
     const lines = [`*${k.name} — ${formatMonthPretty(db.activeMonth)}*`];
     k.members.forEach((m, i) => {
         const pm = getMemberPaidInActiveMonth(m);
-        lines.push(`${i + 1}. ${m.name} — ${pm > 0 ? '✅ Jama (' + formatRs(pm) + ')' : '⏳ Baqi'}`);
+        lines.push(`${i + 1}. ${m.name} — ${pm > 0 ? '✅ ' + t('jamaBadge') + ' (' + formatRs(pm) + ')' : '⏳ ' + t('baqiBadge')}`);
     });
     navigator.clipboard?.writeText(lines.join('\n')).catch(() => {});
     showToast(t('toastCopied'));
@@ -949,7 +999,7 @@ function openMemberModal(memberId) {
     document.getElementById('inputPayMonth').value = db.activeMonth;
     document.getElementById('inputPayDate').value = getTodayDateStr();
     document.getElementById('inputPayAmount').value = k.monthlyAmount > 0 ? k.monthlyAmount : '';
-    document.getElementById('btnQuickMonthly').textContent = k.monthlyAmount > 0 ? `+${k.monthlyAmount}` : '+Monthly';
+    document.getElementById('btnQuickMonthly').textContent = k.monthlyAmount > 0 ? `+${k.monthlyAmount}` : `+${t('monthlyLabel')}`;
     document.getElementById('inputEditPlannedMonth').value = m.plannedPayoutMonth || '';
     const hasOut = !!(m.payout && m.payout.received);
     document.getElementById('inputPayoutToggle').checked = hasOut;
@@ -964,7 +1014,7 @@ function openMemberModal(memberId) {
 function renderPaymentHistory(k, m) {
     const list = document.getElementById('paymentHistoryList');
     const pays = (m.payments || []).slice().sort((a, b) => (b.date || b.month).localeCompare(a.date || a.month));
-    if (!pays.length) { list.innerHTML = `<div class="text-xs text-slate-500 py-1">No payments yet.</div>`; return; }
+    if (!pays.length) { list.innerHTML = `<div class="text-xs text-slate-500 py-1">${escapeHtml(t('noPayments'))}</div>`; return; }
     list.innerHTML = pays.map((p) => `<div class="bg-white rounded-xl px-3 py-2 border border-teal-100 flex items-center justify-between text-xs">
         <div><span class="font-extrabold text-teal-800 num-ltr">${formatRs(p.amount)}</span> <span class="text-slate-500 num-ltr">${formatMonthPretty(p.month)}</span></div>
         <button data-del-pay="${p.id}" class="text-rose-600 font-bold px-2 py-0.5 rounded bg-rose-50 cursor-pointer">✕</button>
