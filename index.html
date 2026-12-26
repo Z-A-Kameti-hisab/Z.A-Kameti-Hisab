@@ -47,10 +47,7 @@
         }
         .fab-btn:active { transform: scale(0.93); background-color: #115e59; }
         .num-ltr { direction: ltr; unicode-bidi: isolate; font-family: 'Inter', sans-serif; }
-        /* Slide Drawer */
-        #sideDrawerOverlay {
-            transition: opacity 0.2s ease;
-        }
+        #sideDrawerOverlay { transition: opacity 0.2s ease; }
         #sideDrawer {
             transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
             transform: translateX(-100%);
@@ -70,13 +67,11 @@
     <header class="emerald-header text-white px-4 pt-5 pb-4 rounded-b-3xl shadow-md sticky top-0 z-20">
         <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-                <!-- Left 3-Line Menu Button -->
                 <button id="btnOpenDrawer" class="w-11 h-11 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex flex-col items-center justify-center gap-1 shrink-0 cursor-pointer" aria-label="Menu">
                     <span class="w-5 h-0.5 bg-white rounded-full block"></span>
                     <span class="w-5 h-0.5 bg-white rounded-full block"></span>
                     <span class="w-5 h-0.5 bg-white rounded-full block"></span>
                 </button>
-                <!-- Back Button (only inside a Kameti) -->
                 <button id="btnBack" class="hidden w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 transition flex items-center justify-center text-lg font-bold shrink-0 cursor-pointer" aria-label="Back">
                     <span id="backArrow">←</span>
                 </button>
@@ -91,7 +86,7 @@
             </div>
 
             <div class="flex items-center gap-1.5 shrink-0">
-                <button id="installBtn" hidden type="button" class="bg-amber-400 text-slate-950 hover:bg-amber-300 font-extrabold text-[11px] px-2.5 py-2 min-h-[36px] rounded-full shadow-sm cursor-pointer">
+                <button id="installBtn" type="button" class="bg-amber-400 text-slate-950 hover:bg-amber-300 font-extrabold text-[11px] px-2.5 py-2 min-h-[36px] rounded-full shadow-sm cursor-pointer">
                     Install
                 </button>
                 <button id="btnLangToggle" class="bg-white text-teal-800 hover:bg-teal-50 font-bold text-xs px-3 py-2 min-h-[36px] rounded-full shadow-sm cursor-pointer">
@@ -101,7 +96,7 @@
         </div>
     </header>
 
-    <!-- SCREEN 1: HOME (Clean Main Page) -->
+    <!-- SCREEN 1: HOME -->
     <main id="homeScreen" class="px-4 pt-5 space-y-4 flex-1">
         <div class="flex items-center justify-between">
             <h2 id="homeSectionTitle" class="text-base font-extrabold text-slate-800">Your Kametis</h2>
@@ -116,9 +111,8 @@
         </button>
     </main>
 
-    <!-- SCREEN 2: INSIDE A KAMETI -->
+    <!-- SCREEN 2: DETAIL -->
     <main id="detailScreen" class="hidden px-4 pt-4 space-y-3.5 flex-1">
-        <!-- Month Indicator -->
         <section class="bg-white rounded-2xl px-4 py-3 shadow-sm border border-teal-100 flex items-center justify-between gap-2">
             <div>
                 <div id="lblCurrentMonth" class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Current Month</div>
@@ -130,7 +124,6 @@
             </button>
         </section>
 
-        <!-- Summary Cards -->
         <section class="grid grid-cols-2 gap-2.5">
             <div class="bg-gradient-to-br from-teal-700 to-teal-800 text-white rounded-2xl p-3.5 shadow-sm">
                 <div id="lblMonthCollected" class="text-[11px] font-bold text-teal-100">This Month Jama</div>
@@ -157,35 +150,28 @@
             </div>
         </section>
 
-        <!-- Search Bar -->
         <section class="relative">
             <input id="memberSearchInput" type="text" placeholder="Search member name or phone..." class="w-full min-h-[46px] bg-white border-2 border-slate-200 focus:border-teal-600 rounded-2xl py-3 ps-10 pe-4 text-sm font-semibold text-slate-900 shadow-sm focus:outline-none" />
             <span class="absolute start-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm pointer-events-none">🔍</span>
         </section>
 
-        <!-- Active View Pill (if opened from 3-lines menu) -->
         <div id="activeFilterBanner" class="hidden bg-teal-50 border border-teal-200 rounded-xl px-3.5 py-2 flex items-center justify-between text-xs font-extrabold text-teal-900">
             <span id="activeFilterText">Filtered View</span>
             <button id="btnClearFilter" class="text-teal-700 underline cursor-pointer">Show All</button>
         </div>
 
-        <!-- Members / View Container -->
         <section id="tabContent" class="space-y-3 pb-4"></section>
     </main>
 
-    <!-- Floating Add Member Button -->
     <button id="fabAddMember" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-20 fab-btn min-h-[48px] rounded-full px-6 py-3 font-extrabold text-sm flex items-center gap-2 cursor-pointer whitespace-nowrap">
         <span class="text-xl leading-none font-bold">+</span>
         <span id="lblFabAddMember">Add Member</span>
     </button>
 </div>
 
-<!-- =================================================================== -->
-<!-- LEFT 3-LINE SLIDE DRAWER (All Advanced Features & Backup)           -->
-<!-- =================================================================== -->
+<!-- LEFT 3-LINE SLIDE DRAWER -->
 <div id="sideDrawerOverlay" class="fixed inset-0 z-40 hidden bg-slate-950/50 backdrop-blur-[1px]"></div>
 <aside id="sideDrawer" class="fixed top-0 left-0 z-50 h-full w-[290px] max-w-[85vw] bg-white shadow-2xl flex flex-col">
-    <!-- Drawer Header with ❌ Close Button -->
     <div class="emerald-header text-white px-4 py-5 flex items-center justify-between gap-2">
         <div>
             <h2 id="drawerTitle" class="text-lg font-extrabold leading-tight">Menu</h2>
@@ -196,7 +182,6 @@
         </button>
     </div>
 
-    <!-- Drawer Items -->
     <div class="flex-1 overflow-y-auto p-3 space-y-1.5">
         <div id="lblDrawerSectionLists" class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-2 pb-1">Lists &amp; Views</div>
 
@@ -245,6 +230,20 @@
 <!-- Toast -->
 <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[60] pointer-events-none opacity-0 transition-opacity duration-200">
     <div id="toastText" class="bg-slate-900 text-white text-xs font-bold px-5 py-2.5 rounded-full shadow-xl whitespace-nowrap">Saved!</div>
+</div>
+
+<!-- MODAL: Install Guide (when browser blocks auto-prompt) -->
+<div id="installGuideModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-950/55 p-0 sm:p-4">
+    <div class="bg-white w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl p-6 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between">
+            <h3 id="installModalTitle" class="text-lg font-extrabold text-slate-900">Install App</h3>
+            <button data-close="installGuideModal" class="w-10 h-10 rounded-full bg-slate-100 text-slate-600 font-bold flex items-center justify-center cursor-pointer">✕</button>
+        </div>
+        <p id="installModalDesc" class="text-sm text-slate-700 leading-relaxed">
+            Agar direct install prompt na aaye to Chrome ke upar <strong>⋮ (3 dots)</strong> par tap karein aur <strong>Install app</strong> ya <strong>Add to Home screen / Create shortcut</strong> chunein.
+        </p>
+        <button data-close="installGuideModal" class="w-full min-h-[46px] emerald-btn font-extrabold text-sm rounded-xl cursor-pointer">OK</button>
+    </div>
 </div>
 
 <!-- MODAL: Add Kameti -->
@@ -319,7 +318,6 @@
             </a>
         </div>
 
-        <!-- Payment (Jama) -->
         <div class="bg-teal-50/75 rounded-2xl p-3.5 border border-teal-100 space-y-3">
             <h4 id="lblSectionA" class="text-xs font-extrabold uppercase tracking-wider text-teal-900">A. Record Payment (Jama)</h4>
             <div class="grid grid-cols-2 gap-2">
@@ -348,7 +346,6 @@
             </div>
         </div>
 
-        <!-- Planned Payout Month -->
         <div class="bg-amber-50/75 rounded-2xl p-3.5 border border-amber-200 space-y-2.5">
             <h4 id="lblSectionB" class="text-xs font-extrabold uppercase tracking-wider text-amber-900">B. Planned Payout Month (Bari)</h4>
             <div class="flex items-center gap-2">
@@ -357,7 +354,6 @@
             </div>
         </div>
 
-        <!-- Actual Payout -->
         <div class="bg-sky-50/80 rounded-2xl p-3.5 border border-sky-200 space-y-3">
             <label class="flex items-center justify-between gap-2 cursor-pointer min-h-[36px]">
                 <span id="lblSectionC" class="text-xs font-extrabold uppercase tracking-wider text-sky-900">C. Kameti Nikal Gayi</span>
@@ -401,22 +397,43 @@
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+
 let deferredPrompt = null;
 const installBtn = document.getElementById("installBtn");
+
+function updateInstallButtonLabel() {
+    if (!installBtn) return;
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone;
+    if (isStandalone) {
+        installBtn.classList.add("hidden");
+        return;
+    }
+    installBtn.classList.remove("hidden");
+    installBtn.textContent = deferredPrompt ? "Install" : "Get App";
+}
+
 window.addEventListener("beforeinstallprompt", (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    if (installBtn) installBtn.hidden = false;
-});
-installBtn?.addEventListener("click", async () => {
-    if (!deferredPrompt) return;
-    deferredPrompt.prompt();
-    await deferredPrompt.userChoice;
-    deferredPrompt = null;
-    if (installBtn) installBtn.hidden = true;
+    updateInstallButtonLabel();
 });
 
-// --- OFFLINE STORAGE KEYS ---
+window.addEventListener("appinstalled", () => {
+    deferredPrompt = null;
+    updateInstallButtonLabel();
+});
+
+installBtn?.addEventListener("click", async () => {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        updateInstallButtonLabel();
+        return;
+    }
+    openModal("installGuideModal");
+});
+
 const STORE_KEY = 'kameti_offline_db_v2';
 const LANG_KEY = 'kameti_lang_pref';
 
@@ -437,7 +454,6 @@ function escapeHtml(str) {
     return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-// --- I18N ---
 const I18N = {
     en: {
         appTitle: 'Kameti Hisab', appSubtitle: 'Offline Ledger', langSwitch: 'اردو', backArrow: '←',
@@ -445,7 +461,7 @@ const I18N = {
         monthlyLabel: 'Monthly', membersWord: 'Members', currentMonth: 'Current Month', report: 'Report',
         monthCollected: 'This Month Jama', pendingMembers: 'Baqi Members', kulJama: 'Kul Jama', diGayi: 'Di Gayi', cashInHand: 'Cash in Hand',
         searchPlaceholder: 'Search member name or phone...', addMember: 'Add Member', jamaBadge: 'Jama', baqiBadge: 'Baqi',
-        paidOutBadge: 'Nikal Gayi', bariPrefix: 'Bari', noMembers: 'No members found.', noPayouts: 'No payouts recorded yet.',
+        paidOutBadge: 'Nikal Gayi', noMembers: 'No members found.', noPayouts: 'No payouts recorded yet.',
         noScheduled: 'No Bari dates set yet.', noHistory: 'No archived months yet.', markPaidOut: 'Mark Paid Out',
         totalPaidIn: 'Paid In', totalPaidOut: 'Paid Out', netBalance: 'Balance', grandTotal: 'Grand Total',
         drawerTitle: 'Menu', menuAll: 'All Members', menuPaid: 'Paid This Month (Aagayi)', menuPending: 'Pending This Month (Baqi)',
@@ -462,7 +478,7 @@ const I18N = {
         monthlyLabel: 'ماہانہ', membersWord: 'ممبرز', currentMonth: 'موجودہ مہینہ', report: 'رپورٹ',
         monthCollected: 'اس مہینے جمع', pendingMembers: 'باقی ممبرز', kulJama: 'کل جمع', diGayi: 'دی گئی', cashInHand: 'ہاتھ میں رقم',
         searchPlaceholder: 'نام یا فون نمبر تلاش کریں...', addMember: 'ممبر شامل کریں', jamaBadge: 'جمع', baqiBadge: 'باقی',
-        paidOutBadge: 'نکل گئی', bariPrefix: 'باری', noMembers: 'کوئی ممبر نہیں ملا۔', noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔',
+        paidOutBadge: 'نکل گئی', noMembers: 'کوئی ممبر نہیں ملا۔', noPayouts: 'ابھی کسی کی کمیٹی نہیں نکلی۔',
         noScheduled: 'ابھی کسی کی باری سیٹ نہیں ہوئی۔', noHistory: 'ابھی کوئی پچھلا مہینہ محفوظ نہیں۔', markPaidOut: 'کمیٹی دے دیں',
         totalPaidIn: 'آئے', totalPaidOut: 'گئے', netBalance: 'باقی', grandTotal: 'کل میزان',
         drawerTitle: 'مینو', menuAll: 'سب ممبرز', menuPaid: 'اس مہینے آگئی', menuPending: 'اس مہینے باقی',
@@ -475,11 +491,10 @@ const I18N = {
     }
 };
 
-// --- STATE & LOAD ---
 let currentLang = localStorage.getItem(LANG_KEY) === 'ur' ? 'ur' : 'en';
 let db = loadDB();
 let activeKametiId = null;
-let activeView = 'all'; // all | paid | pending | payouts | schedule | ledger | history
+let activeView = 'all';
 let searchTerm = '';
 let editingMemberId = null;
 
@@ -501,7 +516,6 @@ function saveDB() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(db)); } catch (_) {}
 }
 
-// --- AUTO MONTH ROLLOVER ---
 function archiveMonthToHistory(monthToArchive) {
     if (!db.kametis.length) return;
     const snapKametis = db.kametis.map((k) => {
@@ -537,12 +551,10 @@ function checkAutoNewMonth() {
     }
 }
 
-// --- CALCULATIONS ---
 function getMemberPaidTotal(m) { return (m.payments || []).reduce((s, p) => s + (Number(p.amount) || 0), 0); }
 function getMemberPaidInActiveMonth(m) { return (m.payments || []).filter((p) => p.month === db.activeMonth).reduce((s, p) => s + (Number(p.amount) || 0), 0); }
 function getMemberPayoutAmount(m) { return m.payout && m.payout.received ? (Number(m.payout.amount) || 0) : 0; }
 
-// --- TOAST & CONFIRM ---
 let toastTimer = null;
 function showToast(msg) {
     const box = document.getElementById('toast');
@@ -566,7 +578,6 @@ function openModal(id) { const el = document.getElementById(id); if (el) { el.cl
 function closeModal(id) { const el = document.getElementById(id); if (el) { el.classList.add('hidden'); el.classList.remove('flex'); } }
 document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal(b.getAttribute('data-close'))));
 
-// --- DRAWER ---
 function openDrawer() {
     document.getElementById('drawerMonthSub').textContent = formatMonthPretty(db.activeMonth);
     document.getElementById('sideDrawerOverlay').classList.remove('hidden');
@@ -592,7 +603,6 @@ document.querySelectorAll('.drawer-btn').forEach((btn) => {
     });
 });
 
-// --- BACKUP / RESTORE ---
 document.getElementById('btnExportData').addEventListener('click', () => {
     const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
@@ -605,9 +615,7 @@ document.getElementById('btnExportData').addEventListener('click', () => {
     closeDrawer();
 });
 
-document.getElementById('btnImportData').addEventListener('click', () => {
-    document.getElementById('importFileInput').click();
-});
+document.getElementById('btnImportData').addEventListener('click', () => document.getElementById('importFileInput').click());
 document.getElementById('importFileInput').addEventListener('change', (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -643,7 +651,6 @@ document.getElementById('btnManualNewMonth').addEventListener('click', () => {
     });
 });
 
-// --- LANGUAGE ---
 function applyLanguage() {
     const isUr = currentLang === 'ur';
     document.documentElement.lang = isUr ? 'ur' : 'en';
@@ -659,6 +666,7 @@ function applyLanguage() {
     };
     Object.entries(map).forEach(([id, key]) => { const el = document.getElementById(id); if (el) el.textContent = t(key); });
     document.getElementById('memberSearchInput').placeholder = t('searchPlaceholder');
+    updateInstallButtonLabel();
     renderScreen();
 }
 document.getElementById('btnLangToggle').addEventListener('click', () => {
@@ -667,7 +675,6 @@ document.getElementById('btnLangToggle').addEventListener('click', () => {
     applyLanguage();
 });
 
-// --- RENDER ---
 function renderScreen() {
     const home = document.getElementById('homeScreen');
     const detail = document.getElementById('detailScreen');
@@ -888,7 +895,6 @@ function renderHistoryView(wrap) {
     `).join('');
 }
 
-// --- EVENTS ---
 document.getElementById('btnBack').addEventListener('click', () => { activeKametiId = null; activeView = 'all'; renderScreen(); });
 document.getElementById('btnClearFilter').addEventListener('click', () => { activeView = 'all'; renderScreen(); });
 document.getElementById('memberSearchInput').addEventListener('input', (e) => { searchTerm = e.target.value; const k = getActiveKameti(); if (k) renderDetail(k); });
@@ -1012,7 +1018,6 @@ document.getElementById('btnDeleteMember').addEventListener('click', () => {
     });
 });
 
-// Boot
 checkAutoNewMonth();
 applyLanguage();
 </script>
